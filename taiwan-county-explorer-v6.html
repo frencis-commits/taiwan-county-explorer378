@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>台灣縣市特色挑戰 V2</title>
+<style>
+:root{
+  --bg:#eef6f6;--sf:#fff;--tx:#0f172a;--mu:#475569;--bd:#cbd5e1;
+  --pr:#0f766e;--pr2:#0284c7;--ok:#15803d;--dg:#b91c1c;--wa:#b45309;
+  --sh1:0 2px 8px rgba(15,23,42,.06);--sh2:0 10px 26px rgba(15,23,42,.13);--sh3:0 18px 36px rgba(15,23,42,.22)
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45}
+.hidden{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 20px;font-size:1rem;font-weight:700;cursor:pointer;transition:.14s;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff;box-shadow:0 6px 18px rgba(15,118,110,.28)}
+.btn-primary:hover:not(:disabled){filter:brightness(1.06)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn-secondary{background:#e2e8f0;color:#1e293b}
+.btn-secondary:hover{background:#cbd5e1}
+.btn-outline{background:#fff;color:var(--pr);border:1.5px solid #99f6e4;padding:8px 14px;font-size:.88rem}
+.btn-outline:hover{background:#f0fdfa}
+#setupScreen,#resultScreen{min-height:100dvh;padding:20px 16px 38px;background:linear-gradient(180deg,#d7f3ef,#f0f9ff 40%,#eef6f6);overflow-y:auto}
+.setup-container{max-width:900px;margin:0 auto}
+.result-container{max-width:740px;margin:0 auto}
+.hero{text-align:center;margin-bottom:18px}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#0f766e;border:1px solid #99f6e4;padding:4px 13px;border-radius:999px;font-size:.82rem;font-weight:700;margin-bottom:10px;box-shadow:var(--sh1)}
+.hero h1{font-size:clamp(1.48rem,4.4vw,2.18rem);font-weight:800;letter-spacing:-.02em;margin-bottom:6px;color:#0f172a}
+.hero p,.setting-sub,.tips-text{font-size:.9rem;color:var(--mu)}
+.best-banner{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 14px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:999px;font-size:.86rem;font-weight:700}
+.panel{background:var(--sf);border-radius:16px;padding:18px 20px;box-shadow:var(--sh1);border:1px solid #dbeafe;margin-bottom:14px}
+.setting-row{margin-bottom:14px}
+.setting-row:last-child{margin-bottom:0}
+.setting-label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:700;font-size:.94rem;margin-bottom:8px;color:#1e293b}
+.seg-group{display:flex;flex-wrap:wrap;gap:8px}
+.seg-btn{flex:1 1 72px;padding:9px 10px;border:1.5px solid #cbd5e1;background:#f8fafc;border-radius:11px;color:#334155;font-size:.9rem;font-weight:700;cursor:pointer;transition:.14s;font-family:inherit;text-align:center}
+.seg-btn:hover{border-color:#5eead4;background:#f0fdfa}
+.seg-btn.active{background:var(--pr);border-color:var(--pr);color:#fff;box-shadow:0 3px 10px rgba(15,118,110,.26)}
+.seg-btn.diff-1.active{background:#16a34a;border-color:#16a34a;box-shadow:0 3px 10px rgba(22,163,74,.25)}
+.seg-btn.diff-2.active{background:#0284c7;border-color:#0284c7;box-shadow:0 3px 10px rgba(2,132,199,.25)}
+.seg-btn.diff-3.active{background:#b91c1c;border-color:#b91c1c;box-shadow:0 3px 10px rgba(185,28,28,.25)}
+.seg-btn .sub{display:block;font-size:.7rem;font-weight:600;opacity:.88;margin-top:2px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:640px){.grid-2{grid-template-columns:1fr}.panel{padding:15px 14px}}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;background:#f8fafc;border:1.5px solid #e2e8f0;cursor:pointer;transition:.14s}
+.toggle-row.on{background:#fef2f2;border-color:#fca5a5}
+.toggle-row .t-title{font-weight:700;font-size:.9rem;color:#1e293b}
+.toggle-row.on .t-title{color:#991b1b}
+.toggle-row .t-desc{font-size:.76rem;color:#64748b}
+.switch{position:relative;width:44px;height:24px;border-radius:999px;background:#cbd5e1;flex-shrink:0;transition:.16s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.16s}
+.toggle-row.on .switch{background:#dc2626}
+.toggle-row.on .switch::after{transform:translateX(20px)}
+.region-block{margin-top:10px}
+.region-title{font-size:.82rem;font-weight:700;color:var(--mu);margin-bottom:6px;letter-spacing:.03em}
+.country-chips{display:flex;flex-wrap:wrap;gap:7px}
+.country-chip,.region-toggle-chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;border:1.5px solid #cbd5e1;color:#334155;cursor:pointer;transition:.14s;font-family:inherit}
+.country-chip{padding:6px 11px;background:#fff;font-size:.85rem;font-weight:600}
+.country-chip:hover{border-color:#5eead4}
+.country-chip.selected{background:#ccfbf1;border-color:#0f766e;color:#134e4a;font-weight:700;box-shadow:0 2px 6px rgba(15,118,110,.16)}
+.region-toggle-chip{padding:8px 14px;background:#f8fafc;font-size:.88rem;font-weight:700}
+.region-toggle-chip.selected{background:#0284c7;border-color:#0284c7;color:#fff}
+.status-note{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:.85rem;font-weight:600;background:#f8fafc;color:#475569;border:1px solid #e2e8f0}
+.status-note.warn{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.status-note.info{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.status-note.ok{background:#f0fdf4;color:#166534;border-color:#bbf7d0}
+.start-area{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:8px}
+#startBtn{width:100%;max-width:380px;padding:15px 24px;font-size:1.1rem;border-radius:14px}
+.tips-text{font-size:.82rem;text-align:center}
+
+#gameScreen{position:fixed;inset:0;width:100%;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(180deg,#ccfbf1,#f0f9ff 56%,#e2e8f0);user-select:none;-webkit-user-select:none}
+.hud{position:relative;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid rgba(148,163,184,.28);flex-shrink:0}
+.hud-left,.hud-right,.hud-center{display:flex;align-items:center;gap:6px}
+.hud-center{gap:7px;flex-wrap:wrap;justify-content:center}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.icon-btn:hover{background:#e2e8f0}
+.stat-pill{padding:4px 10px;border-radius:999px;background:#f1f5f9;font-size:.82rem;font-weight:800;white-space:nowrap}
+.stat-pill.score{background:#ccfbf1;color:#115e59}
+.stat-pill.tier-1{background:#dcfce7;color:#166534}
+.stat-pill.tier-2{background:#e0f2fe;color:#075985}
+.stat-pill.tier-3{background:#fee2e2;color:#991b1b}
+.stat-pill.combo{background:#ffedd5;color:#c2410c;animation:pop .25s ease}
+@keyframes pop{0%{transform:scale(.82)}60%{transform:scale(1.12)}to{transform:scale(1)}}
+#playfield{position:relative;flex:1;min-height:0;width:100%;touch-action:none;overflow:visible;z-index:20}
+.playfield-hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:.77rem;font-weight:600;color:rgba(15,23,42,.56);pointer-events:none;white-space:nowrap;z-index:1}
+.danger-line{position:absolute;left:12px;right:12px;bottom:4px;border-top:2px dashed rgba(185,28,28,.3);pointer-events:none;z-index:1}
+.falling-card{position:absolute;width:min(244px,68vw);background:#fff;border-radius:18px;padding:12px 14px 10px;box-shadow:var(--sh2);border:2px solid #cbd5e1;text-align:center;cursor:grab;touch-action:none;z-index:15;overflow:hidden;will-change:left,top,transform;transition:box-shadow .14s,border-color .14s,transform .14s}
+.falling-card.dragging{cursor:grabbing;box-shadow:var(--sh3);border-color:var(--pr);transform:scale(1.06) rotate(-1deg);z-index:60}
+.card-badges{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+.card-cat{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.71rem;font-weight:800;letter-spacing:.02em}
+.card-diff{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.69rem;font-weight:800}
+.diff-tag-1{background:#dcfce7;color:#166534}
+.diff-tag-2{background:#e0f2fe;color:#0369a1}
+.diff-tag-3{background:#fee2e2;color:#991b1b}
+.card-emoji{font-size:2rem;line-height:1.1;margin-bottom:4px}
+.card-title{font-size:1.05rem;font-weight:800;line-height:1.25;margin-bottom:3px;color:#0f172a}
+.card-clue{font-size:.78rem;color:#475569;line-height:1.32}
+.card-clue.masked{font-size:.72rem;color:#94a3b8;font-style:italic}
+.card-timer-bar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:linear-gradient(90deg,#16a34a,#f59e0b,#dc2626);transform-origin:left center}
+#feedbackToast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:min(92vw,540px);padding:9px 16px;border-radius:14px;font-size:.86rem;font-weight:700;text-align:center;color:#fff;box-shadow:var(--sh2);pointer-events:none;z-index:40;opacity:0;transition:.2s}
+#feedbackToast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+#feedbackToast.correct{background:rgba(21,128,61,.96)}
+#feedbackToast.wrong{background:rgba(185,28,28,.96)}
+#feedbackToast.miss{background:rgba(180,83,9,.96)}
+#pauseOverlay{position:absolute;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:70;color:#fff}
+#pauseOverlay h2{font-size:1.45rem;font-weight:800}
+#basketsTray{position:relative;z-index:10;flex-shrink:0;padding:10px 8px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.95);border-top:2px solid #cbd5e1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.basket{position:relative;flex:1 1 0;min-width:82px;max-width:240px;min-height:78px;padding:8px 6px;border-radius:15px;border:2.5px solid var(--b-color,#0f766e);background:var(--b-bg,#f0fdfa);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;cursor:pointer;transition:.13s}
+.basket:hover{transform:translateY(-2px)}
+.basket.drag-over{transform:translateY(-6px) scale(1.06);box-shadow:0 0 0 4px rgba(15,118,110,.24),var(--sh2);background:#fff}
+.basket.flash-correct{animation:bGood .4s ease}
+.basket.flash-wrong{animation:bBad .42s ease}
+@keyframes bGood{40%{transform:scale(1.08);background:#dcfce7;border-color:#16a34a}}
+@keyframes bBad{20%,55%{background:#fee2e2;border-color:#dc2626}20%{transform:translateX(-6px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+.basket-key{position:absolute;top:4px;left:6px;font-size:.68rem;font-weight:800;color:var(--b-color,#0f766e);opacity:.72}
+.basket-badge{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#fff;border:1.5px solid var(--b-color,#0f766e);font-size:1.18rem;line-height:1;box-shadow:0 2px 5px rgba(15,23,42,.08)}
+.basket-name{font-size:.94rem;font-weight:800;line-height:1.15;color:#0f172a}
+.basket-region{font-size:.68rem;font-weight:700;color:var(--b-color,#475569);opacity:.9}
+@media(max-width:640px){
+  #basketsTray[data-count="4"] .basket{flex:0 0 calc(50% - 4px);max-width:none;min-height:68px}
+  #basketsTray[data-count="5"] .basket{flex:0 0 calc(33.333% - 6px);max-width:none;min-height:66px}
+  .basket-key{display:none}.basket-badge{width:28px;height:28px;font-size:1rem}.basket-name{font-size:.86rem}.playfield-hint{font-size:.7rem}
+}
+
+.result-hero{text-align:center;padding:24px 18px}
+.rank-emoji{font-size:3rem;margin-bottom:6px}
+.rank-title{font-size:1.6rem;font-weight:800;margin-bottom:6px}
+.new-record{display:inline-block;margin-bottom:10px;padding:3px 12px;border-radius:999px;background:#fef3c7;color:#b45309;font-size:.84rem;font-weight:800}
+.mode-tag{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;padding:3px 11px;border-radius:999px;font-size:.78rem;font-weight:800;background:#e2e8f0;color:#334155}
+.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stat-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px 8px}
+.stat-box .num{font-size:1.45rem;font-weight:800;color:var(--pr)}
+.stat-box .lbl{font-size:.78rem;color:var(--mu);font-weight:700;margin-top:2px}
+.result-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:16px 0}
+.result-actions .btn{flex:1 1 180px;max-width:260px}
+.review-header{font-size:1.03rem;font-weight:800;margin-bottom:10px;color:#0f172a}
+.bar-list{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:flex;align-items:center;gap:10px;font-size:.84rem}
+.bar-name{width:104px;flex-shrink:0;font-weight:700;color:#334155}
+.bar-track{flex:1;height:12px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;transition:width .4s ease}
+.bar-val{width:76px;text-align:right;font-weight:800;color:#0f172a;flex-shrink:0}
+.mistake-list{display:flex;flex-direction:column;gap:10px}
+.mistake-item{padding:12px 14px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid var(--dg)}
+.mistake-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.mistake-title{font-weight:800;font-size:.95rem}
+.mistake-ans{font-size:.8rem;font-weight:700;color:#166534;background:#dcfce7;padding:2px 8px;border-radius:999px}
+.mistake-meta{font-size:.81rem;color:#b91c1c;margin-bottom:3px}
+.mistake-note{font-size:.83rem;color:#334155}
+.perfect-box{text-align:center;padding:20px 16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;color:#166534;font-weight:700}
+</style>
+</head>
+<body>
+<section id="setupScreen">
+  <div class="setup-container">
+    <header class="hero">
+      <div class="hero-badge">🇹🇼 五大區 22 縣市・276 題純淨 3 級題庫（含 2026–2030 首長）</div>
+      <h1>台灣縣市特色挑戰</h1>
+      <p>拖曳卡片到對應縣市籃子！難度嚴格分成「入門／進階／挑戰」三級，不混抽、不湊題，一次搞懂在地產業、地標、族群、飲食與 首長名單。</p>
+      <div id="bestScoreBanner" class="best-banner hidden">🏆 <span id="bestTierLabel">入門</span>最高分：<span id="bestScoreVal">0</span> 分</div>
+    </header>
+
+    <div class="panel">
+      <div class="setting-row">
+        <div class="setting-label">
+          <span>🎯 題目難度（嚴格單級・不混抽）</span>
+          <span class="setting-sub">「縣市首長」全數收錄於「挑戰」難度</span>
+        </div>
+        <div class="seg-group" id="diffGroup">
+          <button type="button" class="seg-btn diff-1 active" data-val="1">入門 Lv.1<span class="sub">國民常識・×1.0</span></button>
+          <button type="button" class="seg-btn diff-2" data-val="2">進階 Lv.2<span class="sub">特色觀光・×1.25</span></button>
+          <button type="button" class="seg-btn diff-3" data-val="3">挑戰 Lv.3<span class="sub">總部／冷知識／首長・×1.5</span></button>
+          <button type="button" class="seg-btn" data-val="4">綜合挑戰<span class="sub">三級混合出題</span></button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label"><span>🧩 主題類別篩選</span></div>
+        <div class="seg-group" id="themeGroup">
+          <button type="button" class="seg-btn active" data-val="all">全部類別</button>
+          <button type="button" class="seg-btn" data-val="geo">地理</button>
+          <button type="button" class="seg-btn" data-val="hist">歷史</button>
+          <button type="button" class="seg-btn" data-val="fun">冷知識</button>
+          <button type="button" class="seg-btn" data-val="biz">產業與地標</button>
+          <button type="button" class="seg-btn" data-val="food">飲食與節慶</button>
+          <button type="button" class="seg-btn" data-val="cult">人文・工藝・族群</button>
+          <button type="button" class="seg-btn" data-val="mayor">2026–2030 首長</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="toggle-row" id="hideClueToggle" role="switch" aria-checked="false" tabindex="0">
+          <div>
+            <div class="t-title">🔥 地獄模式：隱藏副標提示（clue）</div>
+            <div class="t-desc">關閉副標文字只看標題與分類，額外獲得 ×0.15 分數加成</div>
+          </div>
+          <div class="switch"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="grid-2">
+        <div class="setting-row">
+          <div class="setting-label"><span>🧺 籃子數量（縣市數）</span></div>
+          <div class="seg-group" id="basketCountGroup">
+            <button type="button" class="seg-btn" data-val="2">2 縣市</button>
+            <button type="button" class="seg-btn active" data-val="3">3 縣市</button>
+            <button type="button" class="seg-btn" data-val="4">4 縣市</button>
+            <button type="button" class="seg-btn" data-val="5">5 縣市</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label"><span>🗂️ 縣市選擇方式</span></div>
+          <div class="seg-group" id="selectModeGroup">
+            <button type="button" class="seg-btn active" data-val="manual">自選縣市</button>
+            <button type="button" class="seg-btn" data-val="random">每局隨機</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:14px">
+        <div class="setting-row">
+          <div class="setting-label"><span>🃏 目標掉落張數</span></div>
+          <div class="seg-group" id="cardCountGroup">
+            <button type="button" class="seg-btn" data-val="10">10 張</button>
+            <button type="button" class="seg-btn active" data-val="12">12 張</button>
+            <button type="button" class="seg-btn" data-val="15">15 張</button>
+            <button type="button" class="seg-btn" data-val="20">20 張</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label"><span>⏱️ 掉落速度</span></div>
+          <div class="seg-group" id="speedGroup">
+            <button type="button" class="seg-btn" data-val="slow">慢速</button>
+            <button type="button" class="seg-btn active" data-val="normal">適中</button>
+            <button type="button" class="seg-btn" data-val="fast">快速</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div id="manualPanel">
+        <div class="setting-label">
+          <span>請選擇 <strong id="targetCountText">3</strong> 個縣市（目前 <strong id="selectedCountText">3</strong> / <strong id="targetCountText2">3</strong>）</span>
+          <button type="button" class="btn btn-outline" id="randomFillBtn">🎲 隨機換一組</button>
+        </div>
+        <div id="countyGrid"></div>
+        <div id="manualStatus" class="status-note ok"></div>
+      </div>
+      <div id="randomPanel" class="hidden">
+        <div class="setting-label">
+          <span>🎲 隨機抽籤範圍（五大分區）</span>
+          <span class="setting-sub">開局時自動依籃子數隨機抽取</span>
+        </div>
+        <div class="country-chips" id="randomRegionChips"></div>
+        <div id="randomStatus" class="status-note ok"></div>
+      </div>
+      <div id="poolStatus" class="status-note info"></div>
+    </div>
+
+    <div class="start-area">
+      <button type="button" class="btn btn-primary" id="startBtn">開始挑戰 ▶</button>
+      <div class="tips-text">手機可直接觸控拖曳卡片；電腦支援滑鼠拖曳、點擊籃子或按數字鍵 1～5，空白鍵暫停</div>
+    </div>
+  </div>
+</section>
+
+<section id="gameScreen" class="hidden">
+  <div class="hud">
+    <div class="hud-left">
+      <button type="button" class="icon-btn" id="quitBtn" title="返回設定">←</button>
+      <div class="stat-pill" id="progressPill">0 / 12</div>
+    </div>
+    <div class="hud-center">
+      <div class="stat-pill tier-1" id="tierPill">入門</div>
+      <div class="stat-pill score" id="scorePill">分數 0</div>
+      <div class="stat-pill combo hidden" id="comboPill">🔥 連對 ×2</div>
+    </div>
+    <div class="hud-right">
+      <button type="button" class="icon-btn" id="muteBtn" title="音效開關">🔊</button>
+      <button type="button" class="icon-btn" id="pauseBtn" title="暫停／繼續">⏸</button>
+    </div>
+  </div>
+  <div id="playfield">
+    <div class="playfield-hint">拖曳卡片到下方對應縣市籃子</div>
+    <div class="danger-line"></div>
+    <div id="feedbackToast"></div>
+    <div id="pauseOverlay" class="hidden">
+      <h2>⏸ 遊戲暫停中</h2>
+      <button type="button" class="btn btn-primary" id="resumeBtn">繼續挑戰</button>
+      <button type="button" class="btn btn-secondary" id="pauseQuitBtn">返回設定頁</button>
+    </div>
+  </div>
+  <div id="basketsTray" data-count="3"></div>
+</section>
+
+<section id="resultScreen" class="hidden">
+  <div class="result-container">
+    <div class="panel result-hero">
+      <div class="rank-emoji" id="rankEmoji">🏅</div>
+      <div class="rank-title" id="rankTitle">寶島達人好手</div>
+      <div class="mode-tag" id="modeTag"></div><br>
+      <div class="new-record hidden" id="newRecordBadge">🎉 刷新此設定個人最高分！</div>
+      <div id="playedCountiesText" style="font-size:.88rem;color:var(--mu);margin-bottom:4px"></div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="num" id="finalScore">0</div><div class="lbl">總分</div></div>
+        <div class="stat-box"><div class="num" id="finalAccuracy">0 / 0</div><div class="lbl">答對題數</div></div>
+        <div class="stat-box"><div class="num" id="finalCombo">0</div><div class="lbl">最高連對</div></div>
+      </div>
+    </div>
+
+    <div class="result-actions">
+      <button type="button" class="btn btn-primary" id="playAgainBtn">🔄 再玩一次（同設定）</button>
+      <button type="button" class="btn btn-primary" id="retryBtn">📝 錯題重練</button>
+      <button type="button" class="btn btn-secondary" id="backSetupBtn">⚙️ 返回調整設定</button>
+    </div>
+
+    <div class="panel">
+      <div class="review-header">📊 各類別答對率分析</div>
+      <div id="catAnalysis" class="bar-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="review-header" id="reviewHeader">📝 錯題與漏接複習</div>
+      <div id="mistakeContainer"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+const REGIONS = ["北部", "中部", "南部", "東部", "離島"];
+const DIFF_META = {
+  1: { label: "入門", mult: 1.0, cls: "tier-1", tagCls: "diff-tag-1" },
+  2: { label: "進階", mult: 1.25, cls: "tier-2", tagCls: "diff-tag-2" },
+  3: { label: "挑戰", mult: 1.5, cls: "tier-3", tagCls: "diff-tag-3" },
+  4: { label: "綜合", mult: 1, cls: "", tagCls: "" }
+};
+const CATS = [
+  ["企業品牌", "#dbeafe", "#1e40af"],
+  ["地標建築", "#fef3c7", "#92400e"],
+  ["宗教信仰", "#f3e8ff", "#6b21a8"],
+  ["族群代表", "#dcfce7", "#166534"],
+  ["藝文方言", "#e0e7ff", "#3730a3"],
+  ["傳統工藝", "#fae8ff", "#86198f"],
+  ["飲食特色", "#ffedd5", "#c2410c"],
+  ["節慶文化", "#ffe4e6", "#be123c"],
+  ["交通建設", "#cffafe", "#0e7490"],
+  ["特產自然", "#ecfccb", "#3f6212"],
+  ["首長", "#fee2e2", "#991b1b"],
+  ["歷史", "#fef9c3", "#854d0e"],
+  ["冷知識", "#e0e7ff", "#3730a3"]
+];
+const THEMES = {
+  all: { label: "全部類別", cats: new Set([0,1,2,3,4,5,6,7,8,9,10,11,12]) },
+  geo: { label: "地理", cats: new Set([0,1,2,3,4,5,6,7,8,9]) },
+  hist: { label: "歷史", cats: new Set([11]) },
+  fun: { label: "冷知識", cats: new Set([12]) },
+  biz: { label: "產業與地標", cats: new Set([0,1,8]) },
+  food: { label: "飲食與節慶", cats: new Set([6,7]) },
+  cult: { label: "人文・工藝・族群", cats: new Set([2,3,4,5,9]) },
+  mayor: { label: "2026–2030 首長", cats: new Set([10]) }
+};
+
+const COUNTIES = [
+  ["TPE","臺北市","🏙️",0,"#1d4ed8","#eff6ff"],
+  ["NWT","新北市","🌉",0,"#0369a1","#f0f9ff"],
+  ["KEE","基隆市","🚢",0,"#0e7490","#ecfeff"],
+  ["TAO","桃園市","✈️",0,"#4338ca","#eef2ff"],
+  ["HSZ","新竹市","💻",0,"#0f766e","#f0fdfa"],
+  ["HSQ","新竹縣","🍊",0,"#15803d","#f0fdf4"],
+  ["MIA","苗栗縣","🪵",1,"#9f1239","#fff1f2"],
+  ["TXG","臺中市","🚲",1,"#b45309","#fffbeb"],
+  ["CHA","彰化縣","☸️",1,"#c2410c","#fff7ed"],
+  ["NAN","南投縣","⛰️",1,"#166534","#f0fdf4"],
+  ["YUN","雲林縣","🧄",1,"#65a30d","#f7fee7"],
+  ["CYI","嘉義市","🍗",2,"#b91c1c","#fef2f2"],
+  ["CYQ","嘉義縣","🚂",2,"#0f766e","#f0fdfa"],
+  ["TNN","臺南市","🏯",2,"#ea580c","#fff7ed"],
+  ["KHH","高雄市","⚓",2,"#1e40af","#eff6ff"],
+  ["PIF","屏東縣","🌴",2,"#047857","#ecfdf5"],
+  ["ILA","宜蘭縣","🐢",3,"#0284c7","#f0f9ff"],
+  ["HUA","花蓮縣","🪨",3,"#334155","#f8fafc"],
+  ["TTT","臺東縣","🎈",3,"#7e22ce","#faf5ff"],
+  ["PEN","澎湖縣","🌺",4,"#0284c7","#f0f9ff"],
+  ["KIN","金門縣","🍶",4,"#a16207","#fefce8"],
+  ["LIE","連江縣","🌊",4,"#1e3a8a","#eff6ff"]
+].map(([id,name,emoji,r,color,bg])=>({id,name,emoji,region:REGIONS[r],color,bg}));
+const CMAP = Object.fromEntries(COUNTIES.map(c=>[c.id,c]));
+
+/* 格式：[答案代碼或陣列, 類別索引, emoji, 標題, 提示(clue), 解析(note), 難度(1/2/3)] */
+const RAW = [
+  /* 臺北市 TPE */
+  ["TPE",1,"🏙️","101 竹節摩天大樓","擁有巨型風阻尼球的指標高樓","位於臺北市信義區，外觀融入竹節與防震結構設計。",1],
+  ["TPE",1,"🏛️","外雙溪故宮博物院","典藏翠玉白菜與肉形石重鎮","國立故宮博物院北部院區位於臺北市士林區外雙溪。",1],
+  ["TPE",6,"🍢","饒河與士林夜市","胡椒餅與豪大大雞排發跡舞台","饒河街、士林、寧夏夜市皆為臺北市指標性觀光夜市。",1],
+  ["TPE",8,"🚡","貓空纜車茶園線","串聯動物園與高山茶莊的纜車","貓空纜車位於臺北市文山區，可俯瞰大臺北盆地。",1],
+  ["TPE",9,"♨️","北投地熱谷硫磺泉","終年煙霧瀰漫的青磺溫泉溪谷","北投溫泉博物館與地熱谷位於臺北市北投區。",2],
+  ["TPE",2,"🙏","迪化街霞海城隍廟","香火鼎盛、求姻緣聞名月老廟","霞海城隍廟位於臺北市大同區迪化街老商業街。",2],
+  ["TPE",1,"🌅","大稻埕碼頭與紅磚街屋","曾因茶葉與南北貨興盛的港灣","大稻埕位於臺北市大同區，保留豐富巴洛克街屋。",2],
+  ["TPE",9,"🥾","象山親山步道","近距離遠眺信義高樓夜景聖地","象山位於臺北市信義區南港山系西側，夜景知名。",2],
+  ["TPE",1,"🧱","剝皮寮歷史街區","完整保留清代至日治的紅磚騎樓","位於臺北市萬華區龍山寺旁，見證艋舺早期街市。",3],
+  ["TPE",2,"🏮","大龍峒保安宮","曾獲聯合國亞太文化資產獎古廟","位於臺北市大同區哈密街，與龍山寺等並列台北古廟。",3],
+  ["TPE",9,"🏝️","社子島淡水河口聚落","位於基隆河與淡水河匯流的沙洲","社子島隸屬臺北市士林區，保有低密度農漁田園景觀。",3],
+  ["TPE",10,"👔","蔣萬安","國民黨籍連任直轄市長（2026/12/25 就職）","蔣萬安於 2026 年選舉成功連任臺北市長，延續 2027 新任期。",3],
+
+  /* 新北市 NWT */
+  ["NWT",1,"🏮","九份山城階梯老街","山海交錯紅燈籠茶樓的採金聚落","九份位於新北市瑞芳區，早年以採金歷史聞名。",1],
+  ["NWT",1,"🌅","淡水河岸老街夕照","阿給、鐵蛋與河口暮色散策","淡水老街與紅毛城位於新北市淡水區。",1],
+  ["NWT",9,"🪨","野柳女王頭","海蝕風化雕琢出的蕈狀岩奇景","野柳地質公園位於新北市萬里區岬角。",1],
+  ["NWT",7,"🎈","平溪放天燈祈福","元宵期間百燈升空的山城盛事","平溪天燈節於新北市平溪區十分、平溪等地舉行。",1],
+  ["NWT",5,"🏺","鶯歌陶瓷老街","窯業發達、手拉坯體驗重鎮","鶯歌位於新北市，是北台灣著名的陶瓷產業聚落。",2],
+  ["NWT",2,"🏛️","三峽老街與清水祖師廟","以精湛石雕木雕聞名的東方藝術殿堂","三峽老街與祖師廟位於新北市三峽區。",2],
+  ["NWT",3,"♨️","烏來泰雅原鄉溫泉","碳酸氫鈉泉搭配瀑布與台車體驗","烏來區是新北市唯一的原住民族自治區，主要為泰雅族。",2],
+  ["NWT",1,"🌉","碧潭吊橋河岸風光","新店溪畔天鵝船與水舞夜景","碧潭風景區位於新北市新店區。",2],
+  ["NWT",8,"🌉","淡江大橋（2026 通車）","扎哈・哈蒂設計單塔不對稱斜張橋","連接淡水與八里，於 2026 年 5 月 12 日正式全線通車。",3],
+  ["NWT",0,"📱","鴻海科技集團總部","土城發跡的全球電子代工龍頭","鴻海集團全球總部位於新北市土城區。",3],
+  ["NWT",3,"🗿","十三行考古博物館","典藏鐵器時代史前煉鐵遺址","位於新北市八里區，記錄淡水河口左岸先民文化。",3],
+  ["NWT",10,"👔","李四川","國民黨籍新任直轄市長（2026/12/25 就職）","李四川於 2026 年當選新北市長，12 月 25 日宣誓就任。",3],
+
+  /* 基隆市 KEE */
+  ["KEE",6,"🥪","廟口營養三明治與泡泡冰","奠濟宮前全天候熱鬧的港都夜市","基隆廟口夜市位於基隆市仁愛區。",1],
+  ["KEE",9,"🌊","和平島地質公園","奇岩豆腐岩與海水泳池濱海景觀","和平島位於基隆市中正區東北側。",1],
+  ["KEE",1,"☸️","中正公園巨型觀音像","俯瞰港灣郵輪進出港的高地地標","中正公園為基隆市區經典高地觀景公園。",1],
+  ["KEE",1,"🏠","正濱漁港彩虹屋","港邊老屋塗滿鮮亮色彩倒映海面","正濱漁港位於基隆市中正區和平島橋旁。",1],
+  ["KEE",7,"🏮","雞籠中元祭放水燈","傳承百餘年的姓氏宗親輪值盛典","基隆中元祭為國家重要無形文化資產。",2],
+  ["KEE",1,"🚢","陽明海洋文化藝術館","舊港邊招商局歷史建築改造展館","位於基隆市仁愛區港西街火車站旁。",2],
+  ["KEE",9,"🥾","望幽谷海蝕步道","白色階梯沿海岸稜線眺望山海","望幽谷位於基隆市中正區八斗子半島。",2],
+  ["KEE",9,"🧹","潮境公園飛天掃帚","遠眺近海小島與無敵太平洋海景","潮境公園位於基隆市八斗子長潭里。",2],
+  ["KEE",2,"🪨","仙洞巖天然海蝕洞","天然岩石洞窟鑿刻佛像的古剎","仙洞巖位於基隆市中山區，鄰近港區西岸。",3],
+  ["KEE",1,"🏰","白米甕砲台與雙煙囪","電影取景地與荷蘭城古砲遺址","白米甕砲台位於基隆市中山區港口西側高地。",3],
+  ["KEE",8,"🚲","八斗子軌道自行車","沿濱海舊煤鐵路線騎乘賞海浪","軌道自行車連接基隆八斗子與新北瑞芳深澳。",3],
+  ["KEE",10,"👔","謝國樑","國民黨籍連任市長（2026/12/25 就職）","謝國樑於 2026 年成功連任基隆市長，延續 2027 任期。",3],
+
+  /* 桃園市 TAO */
+  ["TAO",8,"✈️","國際航廈核心門戶","全台規模最大起降客貨運樞紐","臺灣桃園國際機場位於桃園市大園區。",1],
+  ["TAO",6,"🥢","大溪老街黑豆干","巴洛克牌樓與百年滷味老店街區","大溪和平老街位於桃園市大溪區。",1],
+  ["TAO",9,"🐟","石門水庫與活魚料理","洩洪奇景搭配多吃砂鍋魚頭名產","石門水庫位於桃園市大溪、龍潭與復興區交界。",1],
+  ["TAO",9,"🍑","拉拉山水蜜桃與巨木","北橫高海拔夏季多汁水果產區","拉拉山位於桃園市復興區。",1],
+  ["TAO",6,"🍜","龍岡雲南米干眷村文化","破酥包與香料湯頭的異域美食圈","忠貞新村文化圈位於桃園市中壢與平鎮交界。",2],
+  ["TAO",3,"🐚","永安海螺文化體驗園區","流線型白色貝殼造型展現海客意象","永安漁港與海螺館位於桃園市新屋區。",2],
+  ["TAO",1,"🐧","Xpark 都會型水族館","鄰近高鐵站與outlet的日系館舍","位於桃園市中壢區青埔高鐵特區。",2],
+  ["TAO",7,"🙏","大溪普濟堂關聖帝君慶典","農曆六二四社頭陣頭繞街大拜拜","俗稱「大溪人的第二個過年」，位於桃園市大溪區。",2],
+  ["TAO",0,"💻","廣達電腦營運總部","龜山華亞園區的全球筆電與AI巨頭","廣達電腦全球營運總部設於桃園市龜山區。",3],
+  ["TAO",0,"🚢","長榮海運總部大樓","綠色貨櫃船隊稱霸全球的航運據點","長榮海運總部位於桃園市蘆竹區。",3],
+  ["TAO",5,"🏠","新屋范姜老屋群","保存完整五棟客家紅磚三合院群","范姜老屋群位於桃園市新屋區，為重要客家古蹟。",3],
+  ["TAO",10,"👔","張善政","國民黨籍連任直轄市長（2026/12/25 就職）","張善政於 2026 年成功連任桃園市長，開啟新任期。",3],
+
+  /* 新竹市 HSZ */
+  ["HSZ",6,"🍜","百年米粉與脆彈貢丸","強風吹出雙寶，搭配廟口肉圓","新竹市以米粉、貢丸等傳統庶民飲食著稱。",1],
+  ["HSZ",2,"🙏","都城隍廟口市集","全台位階最高的都城隍廟聚落","新竹都城隍廟位於新竹市北區中山路。",1],
+  ["HSZ",9,"🚲","十七公里海岸單車線","串聯濕地、風力發電與夕照海灘","位於新竹市香山與南寮沿海地帶。",1],
+  ["HSZ",1,"🏯","迎曦門城樓圓環","保留清代古城牆門樓的市區地標","東門城迎曦門位於新竹市東區。",1],
+  ["HSZ",5,"🫧","傳統玻璃工藝博物館","結合窯爐文化與日治招待所建築","玻璃工藝產業為新竹市具代表性的歷史工藝。",2],
+  ["HSZ",1,"🐟","南寮漁港魚鱗天梯","白色消波塊堆疊出夢幻海濱階梯","位於新竹市北區新竹漁港。",2],
+  ["HSZ",9,"🛶","青草湖環湖與立槳","近郊湖畔木棧道與水上運動空間","青草湖位於新竹市東區南側客雅溪畔。",2],
+  ["HSZ",9,"🦀","香山濕地賞蟹步道","心形木棧道近距離觀察弧邊招潮蟹","位於新竹市香山區野生動物保護區。",2],
+  ["HSZ",7,"🏮","竹塹中元城隍祭夯枷","信徒戴紙枷遊行解厄的傳統科儀","新竹市每年農曆七月舉辦具歷史底蘊的城隍祭。",3],
+  ["HSZ",1,"🦁","全台現役最老動物園","1936 年創立且主打無籠舍友善空間","新竹市立動物園於 1936 年開園，為台灣現存最古老動物園。",3],
+  ["HSZ",1,"📚","辛志平校長故居","保留黑瓦庭院的日治教育家宅邸","位於新竹市東區東門街，紀念戰後首位新竹中學校長。",3],
+  ["HSZ",10,"👔","高虹安","無黨籍連任市長（2026/12/25 就職）","高虹安於 2026 年以無黨籍成功連任新竹市長。",3],
+
+  /* 新竹縣 HSQ */
+  ["HSQ",1,"🎢","六福村主題遊樂園","結合非洲野生動物園與刺激雲霄飛車","位於新竹縣關西鎮。",1],
+  ["HSQ",6,"🍃","內灣老街野薑花粽","山林支線終點與客家風味小吃","內灣老街位於新竹縣橫山鄉。",1],
+  ["HSQ",6,"🍵","北埔客家擂茶體驗","手磨茶葉芝麻花生的溫潤香氣","北埔老街位於新竹縣北埔鄉。",1],
+  ["HSQ",9,"🌲","司馬庫斯巨木群","泰雅族共同經營的深山黑色部落","司馬庫斯位於新竹縣尖石鄉高海拔山區。",1],
+  ["HSQ",6,"🟠","新埔九降風柿餅","秋季強風日曬出金黃橘餅畫面","新埔鎮旱坑里為新竹縣著名的柿餅加工重鎮。",2],
+  ["HSQ",2,"☸️","峨眉湖與彌勒大佛","湖光山色倒映巨型青銅佛像","峨眉湖位於新竹縣峨眉鄉富興村。",2],
+  ["HSQ",8,"💕","合興愛情車站","因學生追愛故事而保存的木造站","位於新竹縣橫山鄉台鐵內灣支線。",2],
+  ["HSQ",6,"🥣","關西仙草風味料理","仙草雞湯、燒仙草與仙草凍重鎮","新竹縣關西鎮仙草產量與風味聞名全台。",2],
+  ["HSQ",2,"🙏","新埔褒忠亭義民廟","北台客家信仰核心與年度神豬賽","義民廟位於新竹縣新埔鎮。",3],
+  ["HSQ",1,"🏛️","北埔金廣福公館","1835 年閩客合組墾隘的歷史宅院","金廣福公館為國定古蹟，位於新竹縣北埔鄉。",3],
+  ["HSQ",1,"📖","五峰清泉張學良故居","山谷吊橋與三毛夢屋伴隨的歷史地","位於新竹縣五峰鄉桃山村清泉部落。",3],
+  ["HSQ",10,"👔","鄭朝方","民進黨籍新任縣長（藍轉綠・2026/12/25 就職）","鄭朝方於 2026 年當選新竹縣長，完成該縣政黨輪替。",3],
+
+  /* 苗栗縣 MIA */
+  ["MIA",8,"🚂","勝興車站與舊山線鐵道","木造最高點站房與電動軌道車體驗","位於苗栗縣三義鄉。",1],
+  ["MIA",9,"🍓","大湖冬季採草莓重鎮","台三線草莓香滿溢的觀光農業鄉","大湖鄉位於苗栗縣，為全台知名草莓產區。",1],
+  ["MIA",1,"🧱","龍騰斷橋紅磚拱遺跡","經歷關刀山地震仍屹立的魚藤坪橋","位於苗栗縣三義鄉龍騰村。",1],
+  ["MIA",6,"🌸","南庄老街桂花巷","慢城山谷、洗衫坑與桂花釀冰品","南庄鄉位於苗栗縣東北部，入選國際慢城。",1],
+  ["MIA",7,"🙏","白沙屯媽祖徒步進香","沒有固定路線、全憑神意領路前進","拱天宮位於苗栗縣通霄鎮白沙屯。",2],
+  ["MIA",5,"🪵","三義木雕博物館","聚集樟木工藝師傅與雕塑藝術街區","三義鄉位於苗栗縣，以木雕產業聞名全台。",2],
+  ["MIA",9,"♨️","泰安山區碳酸溫泉","隱藏於汶水溪谷與竹林的祕境湯泉","泰安溫泉位於苗栗縣泰安鄉。",2],
+  ["MIA",5,"🌾","苑裡藺草編織工藝","日治外銷聞名的天然香氣草帽草蓆","苑裡鎮位於苗栗縣西南端，保留傳統藺草館。",2],
+  ["MIA",7,"🐉","元宵節火旁龍","鞭炮炸舞紙龍祈求除舊迎新平安","（火旁）龍為苗栗市客家庄元宵節代表民俗。",3],
+  ["MIA",9,"🌼","銅鑼客家大院與杭菊","秋季純白金黃花海鋪滿丘陵田埂","銅鑼鄉九湖台地為苗栗重要杭菊產區。",3],
+  ["MIA",3,"🪶","賽夏族矮靈祭向天湖","兩年一小祭、十年一大祭的莊嚴祭典","苗栗縣南庄鄉向天湖為賽夏族南祭團聖地。",3],
+  ["MIA",10,"👔","鍾東錦","國民黨籍連任縣長（2026/12/25 就職）","鍾東錦於 2026 年代表國民黨成功連任苗栗縣長。",3],
+
+  /* 臺中市 TXG */
+  ["TXG",6,"🍢","逢甲夜市創意小吃","發跡於大學商圈的多元排隊美食","逢甲夜市位於臺中市西屯區。",1],
+  ["TXG",6,"🥮","酥皮太陽餅伴手禮","麥芽糖內餡鬆軟多層次的經典茶點","臺中市自由路一帶為太陽餅發源商圈。",1],
+  ["TXG",9,"🌅","高美濕地木棧道夕陽","巨大風力發電機排開的生態保護區","高美濕地位於臺中市清水區大甲溪口。",1],
+  ["TXG",1,"🎨","彩虹眷村童趣彩繪屋","鮮豔筆觸守護老眷村的拍照地標","位於臺中市南屯區。",1],
+  ["TXG",7,"🙏","大甲媽祖九天八夜遶境","農曆三月橫跨中南部四縣市進香","大甲鎮瀾宮位於臺中市大甲區。",2],
+  ["TXG",1,"🎭","國家歌劇院曲牆","伊東豊雄設計無柱流線洞窟建築","位於臺中市西屯區七期重劃區。",2],
+  ["TXG",5,"☕","審計新村文創聚落","老舊省府宿舍翻新成手作市集基地","位於臺中市西區民生路一帶。",2],
+  ["TXG",9,"🌸","武陵農場春櫻與秋楓","七家灣溪畔高山生態與賞花勝地","武陵農場位於臺中市和平區。",2],
+  ["TXG",0,"🚲","巨大集團捷安特總部","從大甲走向世界的自行車製造巨擘","巨大集團（Giant）製造與核心基地位於臺中市大甲區。",3],
+  ["TXG",1,"🏯","霧峰林家宮保第園區","台灣最大清代閩式官宅木雕建築群","位於臺中市霧峰區。",3],
+  ["TXG",7,"🥮","東勢新丁粄節","大埔客庄元宵製作巨型米糕慶添丁","東勢區位於臺中市山城地帶。",3],
+  ["TXG",10,"👔","何欣純","民進黨籍新任市長（六都唯一政黨輪替・2026/12/25 就職）","何欣純於 2026 年當選臺中市長，成為六都唯一藍轉綠城市。",3],
+
+  /* 彰化縣 CHA */
+  ["CHA",2,"☸️","八卦山大佛風景區","黑色莊嚴釋迦牟尼巨像守護平原","位於彰化市八卦山高地。",1],
+  ["CHA",2,"🙏","鹿港天后宮與老街","香火逾四百年、古蹟密度極高港鎮","鹿港鎮位於彰化縣西北側。",1],
+  ["CHA",6,"🥟","肉圓炸滷雙派發源地","地瓜粉皮包筍丁肉餡的經典國民餐","彰化肉圓、北大肉圓與北斗肉圓皆享譽全台。",1],
+  ["CHA",9,"🌺","田尾公路花園","綿延數公里的花卉園藝與騎行大道","位於彰化縣田尾鄉。",1],
+  ["CHA",8,"🚂","扇形車庫活古蹟","全台僅存仍在運作的半圓火車旅館","位於彰化市彰化車站北側。",2],
+  ["CHA",9,"🗼","王功採蚵與黑白燈塔","芳苑沿海蚵田與夕陽風光聚落","位於彰化縣芳苑鄉王功漁港。",2],
+  ["CHA",1,"🏘️","鹿港摸乳巷與桂花巷","狹長防風紅磚窄巷與藝文日式宿舍","皆位於彰化縣鹿港鎮歷史街區。",2],
+  ["CHA",5,"🐂","芳苑海牛採蚵文化","全台獨一無二牛車下潮間帶運送蚵仔","保存於彰化縣芳苑鄉海岸。",2],
+  ["CHA",0,"🛞","正新橡膠（瑪吉斯）總部","深耕大村鄉的國際輪胎製造龍頭","正新橡膠總公司登記位於彰化縣大村鄉美港路。",3],
+  ["CHA",0,"🚲","美利達工業總部","帶領在地自行車衛星聚落外銷全球","美利達工業總部登記位於彰化縣大村鄉美港路。",3],
+  ["CHA",0,"👟","寶成工業登記總部","全球重要運動鞋代工巨頭起家縣份","依經濟部商工登記，寶成工業登記總部位於彰化縣福興鄉。",3],
+  ["CHA",10,"👔","陳素月","民進黨籍新任縣長（藍轉綠・2026/12/25 就職）","陳素月於 2026 年當選彰化縣長，完成政黨輪替。",3],
+
+  /* 南投縣 NAN */
+  ["NAN",9,"🚤","日月潭環湖與纜車","水社、伊達邵與湖中拉魯島絕景","位於南投縣魚池鄉，是台灣著名高山湖泊。",1],
+  ["NAN",9,"🐑","清境農場青青草原","高山牧場剪羊毛秀與歐風民宿聚落","位於南投縣仁愛鄉。",1],
+  ["NAN",9,"🌲","溪頭自然教育園區","大學池竹橋與濃霧柳杉避暑森林","位於南投縣鹿谷鄉。",1],
+  ["NAN",2,"💰","竹山紫南宮借發財金","香火鼎盛土地公廟與排隊領錢母","位於南投縣竹山鎮社寮里。",1],
+  ["NAN",8,"🚂","集集鐵道綠色隧道","老樟樹夾道的懷舊觀光支線小鎮","位於南投縣集集鎮。",2],
+  ["NAN",6,"🍶","埔里紹興酒與茭白筍","好山好水孕育美人腿與紙藝產業","埔里鎮位於南投縣地理中心區域。",2],
+  ["NAN",9,"🍵","日月潭魚池紅茶莊園","台茶 18 號紅玉孕育肉桂薄荷茶香","位於南投縣魚池鄉。",2],
+  ["NAN",9,"💐","杉林溪繡球花與松瀧岩","雲霧瀑布交織的中高海拔生態區","位於南投縣竹山鎮大鞍里。",2],
+  ["NAN",9,"🍵","鹿谷凍頂烏龍茶賽","具悠久焙火茶香與春季春茶競賽傳統","凍頂山茶園位於南投縣鹿谷鄉。",3],
+  ["NAN",5,"🎨","草屯工藝研究發展中心","推動漆藝、竹編與金工傳承基地","國立臺灣工藝研究發展中心位於南投縣草屯鎮。",3],
+  ["NAN",7,"⛵","國姓搶成功推戰船","紀念鄭成功並結合客家文化趣味賽事","位於南投縣國姓鄉。",3],
+  ["NAN",10,"👔","許淑華","國民黨籍連任縣長（2026/12/25 就職）","許淑華於 2026 年成功連任南投縣長。",3],
+
+  /* 雲林縣 YUN */
+  ["YUN",2,"🙏","北港朝天宮媽祖總廟","保留國寶建築工藝與年度盛大遶境","位於雲林縣北港鎮。",1],
+  ["YUN",1,"🎡","劍湖山世界主題樂園","摩天輪與飛天潛艇指標遊樂園區","位於雲林縣古坑鄉。",1],
+  ["YUN",9,"☕","古坑華山台灣咖啡","山區日夜溫差大孕育在地精品咖啡豆","古坑鄉為雲林著名的台灣咖啡產區。",1],
+  ["YUN",6,"🫙","西螺丸莊與黑豆醬油","濁水溪純淨水質與甕釀黑豆日曝風味","西螺鎮老街延平路保存眾多百年醬油廠。",1],
+  ["YUN",4,"🎭","虎尾布袋戲重鎮","孕育黃海岱與霹靂等傳統與創新偶戲","雲林布袋戲館位於雲林縣虎尾鎮。",2],
+  ["YUN",9,"🧄","莿桐台灣蒜頭產區","辛香飽滿品質居全台指標農產大宗","莿桐鄉及沿海鄉鎮為雲林核心蒜頭產地。",2],
+  ["YUN",9,"🍈","斗六老欉文旦","果肉細膩多汁的中秋送禮人氣名產","斗六市為雲林文旦關鍵產區。",2],
+  ["YUN",6,"🐟","口湖與台西烏魚子","海風日曬製作金黃鹹香的年節珍品","口湖鄉與台西鄉沿岸養殖與烏魚子產業發達。",2],
+  ["YUN",8,"🚂","虎尾糖廠現役五分車","冬春季仍可見小火車載運甘蔗穿越市區","全台僅存仍會行駛製糖五分車的虎尾糖廠。",3],
+  ["YUN",3,"🏛️","二崙詔安客家文化館","全台詔安客語保留最完整的聚落群","分布於雲林縣崙背、二崙與西螺一帶。",3],
+  ["YUN",7,"🎆","北港梨炮與真人藝閣","媽祖出巡以炸轎與沿途灑糖聞名","北港迎媽祖列為國家重要民俗。",3],
+  ["YUN",10,"👔","劉建國","民進黨籍新任縣長（藍轉綠・2026/12/25 就職）","劉建國於 2026 年當選雲林縣長（法院重計票差 150 票維持當選）。",3],
+
+  /* 嘉義市 CYI */
+  ["CYI",6,"🍗","噴水圓環火雞肉飯","油蔥酥香搭配嫩滑火雞肉條庶民代表","火雞肉飯為嘉義市最具代表性的城市料理。",1],
+  ["CYI",1,"🏡","檜意森活村日式木屋","由林業宿舍整修而成的京都風文創村","位於嘉義市東區林森東路。",1],
+  ["CYI",6,"🍲","文化路夜市砂鍋魚頭","排隊人龍不斷的沙茶大份量鍋物","文化路夜市位於嘉義市西區與東區交界。",1],
+  ["CYI",8,"🚂","阿里山林鐵起點總站","從平原啟程一路攀升雲霧山林鐵道","阿里山林業鐵路起點嘉義站位於嘉義市。",1],
+  ["CYI",5,"🏺","臺灣花磚博物館","保存逾千片百年手工彩色老瓷磚建築","位於嘉義市西區林森西路。",2],
+  ["CYI",8,"🚉","北門驛日治木造車站","昔日木材集散樞紐、紅檜打造站房","位於嘉義市東區共和路。",2],
+  ["CYI",1,"🌙","蘭潭月影潭心裝置","鋁片編織如銀絲鳥巢映照夜景湖面","位於嘉義市東區蘭潭風景區。",2],
+  ["CYI",1,"🏛️","獄政博物館舊監獄","全台保存最完整放射狀扇形監獄建築","位於嘉義市東區維新路。",2],
+  ["CYI",5,"🐉","傳統交趾陶工藝之鄉","廟宇屋頂鮮豔釉色泥塑的藝術傳承","嘉義市享有交趾陶之鄉美譽並設有專門館舍。",3],
+  ["CYI",7,"🎺","國際管樂節踩街","每年十二月匯聚國內外樂隊熱鬧演出","嘉義市國際管樂節自 1993 年辦至今，具高度特色。",3],
+  ["CYI",2,"🙏","嘉邑城隍夜巡夯枷","鬼門關後驅逐流連孤魂的傳統儀式","嘉義城隍廟位於嘉義市東區吳鳳北路。",3],
+  ["CYI",10,"👔","王美惠","民進黨籍新任市長（藍轉綠・2026/12/25 就職）","王美惠於 2026 年當選嘉義市長，完成政黨輪替。",3],
+
+  /* 嘉義縣 CYQ */
+  ["CYQ",9,"🌅","阿里山日出雲海神木","五奇景致吸引國際旅人朝聖的高山","阿里山國家森林遊樂區位於嘉義縣阿里山鄉。",1],
+  ["CYQ",1,"🏛️","故宮南院亞洲博物館","流線型龍馬墨韻建築與水景湖泊園區","位於嘉義縣太保市。",1],
+  ["CYQ",6,"🦪","東石漁人碼頭烤鮮蚵","外海浮棚養殖直送肥美帶殼牡蠣","東石鄉與布袋鎮為嘉義縣重要養蚵產地。",1],
+  ["CYQ",1,"👠","布袋高跟鞋水晶教堂","巨型藍色玻璃鞋佇立海景公園地標","位於嘉義縣布袋鎮。",1],
+  ["CYQ",1,"🌉","太平雲梯高山吊橋","俯瞰雲嘉南平原與三十六彎茶園風景","位於嘉義縣梅山鄉太平村。",2],
+  ["CYQ",9,"⛰️","梅山三十六彎公路","髮夾彎一路攀升上山茶園的知名道路","位於嘉義縣梅山鄉。",2],
+  ["CYQ",6,"🍱","奮起湖懷舊鐵路便當","中轉山城排骨雞腿木盒與愛玉愛店","奮起湖位於嘉義縣竹崎鄉。",2],
+  ["CYQ",6,"🍗","民雄鵝肉一條街","火車站旁飄香數十年的白切鵝肉聚落","位於嘉義縣民雄鄉。",2],
+  ["CYQ",9,"💧","曾文水庫壩址大埔鄉","總容量 7 億立方公尺居全台之冠","水利署資料指出壩址位於嘉義縣大埔鄉，為國內容量與湖面面積最大水庫。",3],
+  ["CYQ",2,"🙏","新港奉天宮國際媽祖節","開臺媽祖信仰重鎮與繞境熱門駐駕點","位於嘉義縣新港鄉。",3],
+  ["CYQ",3,"🔥","鄒族戰祭 Mayasvi","達邦與特富野社迎戰神庫巴男子會所祭儀","鄒族重要文化中心位於嘉義縣阿里山鄉。",3],
+  ["CYQ",10,"👔","蔡易餘","民進黨籍新任縣長（2026/12/25 就職）","蔡易餘於 2026 年當選嘉義縣長，提出黃金十年產業藍圖。",3],
+
+  /* 臺南市 TNN */
+  ["TNN",1,"🏯","赤崁樓與安平古堡","見證荷西熱蘭遮城與明鄭府城歷史","兩處國定古蹟分別位於臺南市中西區與安平區。",1],
+  ["TNN",6,"🥩","溫體牛肉湯與擔仔麵","清晨現宰沖淋清甜牛大骨高湯名食","為臺南市最知名的府城庶民飲食象徵。",1],
+  ["TNN",1,"🏛️","奇美博物館西洋宮廷","純白穹頂與阿波羅噴泉典藏名琴名畫","位於臺南市仁德區都會公園。",1],
+  ["TNN",9,"♨️","關子嶺黑色泥漿溫泉","全台罕見濁水礦物泥泉與水火同源","位於臺南市白河區。",1],
+  ["TNN",7,"🎆","鹽水蜂炮元宵盛典","萬發沖天炮祈福除瘟的震撼民俗活動","位於臺南市鹽水區武廟。",2],
+  ["TNN",5,"🧂","井仔腳瓦盤鹽田","北門最古老夕陽鹽山倒影曬鹽遺產","位於臺南市北門區。",2],
+  ["TNN",9,"🛶","四草綠色隧道","紅樹林交織成河道天使之吻倒影奇景","位於臺南市安南區台江國家公園範圍。",2],
+  ["TNN",4,"📚","全臺首學孔廟紅牆","1665 年建置、開啟台灣儒學教育史蹟","位於臺南市中西區南門路。",2],
+  ["TNN",0,"🥤","統一企業總公司","1967 年創立並橫跨零售食品龍頭集團","統一企業總管理處登記位於臺南市永康區中正路。",3],
+  ["TNN",3,"🌺","西拉雅族第 17 族核心區","2026/7/30 行政院核定首件平埔原住民族","西拉雅族重要部落與公廨文化集中於臺南市等地。",3],
+  ["TNN",9,"🪷","麻豆文旦與白河蓮子","中南部農業精品與夏季賞蓮代表鄉鎮","麻豆區與白河區皆隸屬臺南市。",3],
+  ["TNN",10,"👔","陳亭妃","民進黨籍新任市長（2026/12/25 就職）","陳亭妃於 2026 年當選臺南市長，12 月 25 日就職。",3],
+
+  /* 高雄市 KHH */
+  ["KHH",1,"🎨","駁二藝術特區倉庫","舊港區貨倉轉型文創與大港橋旋轉景","位於高雄市鹽埕區與鼓山區。",1],
+  ["KHH",1,"🐉","蓮池潭龍虎塔","入龍口出虎口消災祈福的指標湖景","位於高雄市左營區。",1],
+  ["KHH",6,"🥤","六合夜市木瓜牛奶","港都夜生活經典飲品與海鮮小吃街","六合夜市位於高雄市新興區。",1],
+  ["KHH",8,"⛴️","旗津渡輪與黑沙海灘","從鼓山搭船數分鐘抵達半島啖海味","旗津區位於高雄市港灣外側。",1],
+  ["KHH",2,"☸️","佛光山佛陀紀念館","八塔與青銅坐佛連成壯觀宗教大道","位於高雄市大樹區。",2],
+  ["KHH",8,"🚋","愛河與環狀輕軌","串聯港灣流行音樂中心與美術館綠廊","高雄市環狀輕軌已成市區特色大眾運輸。",2],
+  ["KHH",5,"☂️","美濃客家油紙傘與粄條","手工竹骨繪花工藝與濃郁蔥油拌麵","美濃區位於高雄市東側客家聚落。",2],
+  ["KHH",1,"👁️","崗山之眼天空廊道","小提琴琴頭造形高空眺望阿公店水庫","位於高雄市岡山區與燕巢區交界。",2],
+  ["KHH",0,"💻","楠梓先進封裝半導體聚落","日月光等大廠深耕AI晶圓封測重鎮","日月光攜手合作廠商持續於高雄市楠梓區擴建先進封裝廠。",3],
+  ["KHH",7,"⚔️","內門宋江陣與總舖師","文武藝陣傳承與全台聞名辦桌廚藝","內門區位於高雄市，素有總舖師故鄉之稱。",3],
+  ["KHH",9,"🦋","茂林紫斑蝶越冬幽谷","每年秋冬數十萬隻蝴蝶南遷棲息奇景","位於高雄市茂林區紫蝶幽谷。",3],
+  ["KHH",10,"👔","賴瑞隆","民進黨籍新任市長（2026/12/25 就職）","賴瑞隆於 2026 年當選高雄市長，12 月 25 日宣誓就職。",3],
+
+  /* 屏東縣 PIF */
+  ["PIF",9,"🏖️","墾丁白沙灣與鵝鑾鼻","熱帶珊瑚海岸與台灣本島最南白色燈塔","位於屏東縣恆春鎮。",1],
+  ["PIF",6,"🍖","萬巒滷豬腳沾蒜蓉醬","皮 Q 肉彈配特製沾醬的經典老街小吃","萬巒鄉位於屏東縣。",1],
+  ["PIF",6,"🐟","東港黑鮪魚與櫻花蝦","東港華僑市場春季迎來鮮美漁獲季","東港鎮為屏東縣指標性漁港。",1],
+  ["PIF",9,"🐢","小琉球珊瑚島與綠蠵龜","近距離浮潛共游海龜的無冬離島鄉","琉球鄉行政隸屬屏東縣。",1],
+  ["PIF",7,"🔥","東隆宮迎王平安祭典","黃金牌樓與三年一科壯觀燒王船儀式","東隆宮位於屏東縣東港鎮。",2],
+  ["PIF",1,"🐋","車城海生館夜宿體驗","擁有多座大型珊瑚礁與小白鯨展池","國立海洋生物博物館位於屏東縣車城鄉。",2],
+  ["PIF",3,"🪨","霧台魯凱族石板屋","層疊板岩築成涼爽堅固的原民部落宅","霧台鄉位於屏東縣山區。",2],
+  ["PIF",6,"🍧","潮州燒冷冰消暑名品","熱湯圓芋頭蓋滿挫冰的冷熱衝突口感","位於屏東縣潮州鎮圓環。",2],
+  ["PIF",7,"🏁","恆春中元豎孤棚搶孤","攀爬塗滿牛油的高聳木柱奪取順風旗","屏東縣恆春鎮搶孤保留百年歷史傳統。",3],
+  ["PIF",3,"🏛️","六堆客家文化園區","傘架綠建築演繹高屏客家先民拓墾史","六堆客家文化園區位於屏東縣內埔鄉。",3],
+  ["PIF",8,"🌉","大鵬灣跨海開合大橋","全台首座可配合船隻通行開啟的活動橋","位於屏東縣東港鎮大鵬灣風景區。",3],
+  ["PIF",10,"👔","周春米","民進黨籍連任縣長（2026/12/25 就職）","周春米於 2026 年成功連任屏東縣長。",3],
+
+  /* 宜蘭縣 ILA */
+  ["ILA",9,"🐢","龜山島賞鯨火山島","外型酷似浮海巨龜的蘭陽精神地標","位於宜蘭縣頭城鎮外海。",1],
+  ["ILA",9,"♨️","礁溪平地美人湯溫泉","無色無味碳酸氫鈉泉緊鄰火車站商圈","位於宜蘭縣礁溪鄉。",1],
+  ["ILA",6,"🧅","三星蔥油餅與卜肉","脆甜青蔥與炸里肌肉塊的在地招牌","三星鄉為宜蘭縣著名青蔥產地。",1],
+  ["ILA",6,"🥣","羅東夜市當歸羊肉湯","包心粉圓與三星蔥餅聚集的熱門夜市","位於宜蘭縣羅東鎮。",1],
+  ["ILA",5,"🏮","國立傳統藝術中心","結合紅磚仿古街屋與民俗技藝展演","位於宜蘭縣五結鄉冬山河畔。",2],
+  ["ILA",1,"🎨","幾米廣場繪本裝置","火車站旁重現向左走向右走經典場景","位於宜蘭市宜蘭火車站前。",2],
+  ["ILA",8,"🚂","太平山蹦蹦車見晴古道","昔日山地運材鐵路變身迷霧森林軌道","位於宜蘭縣大同鄉。",2],
+  ["ILA",7,"💦","冬山河國際童玩節","暑假戲水設施與多國團隊匯演盛事","每年於宜蘭縣五結鄉冬山河親水公園舉行。",2],
+  ["ILA",7,"🏁","頭城中元搶孤孤棧","高達十餘層樓塗滿牛油的傳統競技","頭城搶孤為宜蘭縣極具代表性的鬼月慶典。",3],
+  ["ILA",9,"❄️","蘇澳天然氣泡低溫冷泉","終年維持約 22 度清涼微汽水泉質","位於宜蘭縣蘇澳鎮。",3],
+  ["ILA",2,"🔥","二結王公文化節過火","赤腳抬神轎奔越熾熱炭火堆的盛事","位於宜蘭縣五結鄉二結王公廟。",3],
+  ["ILA",10,"👔","林國漳","民進黨籍新任縣長（藍轉綠・2026/12/25 就職）","林國漳於 2026 年當選宜蘭縣長，12 月 25 日宣誓就職。",3],
+
+  /* 花蓮縣 HUA */
+  ["HUA",9,"🪨","太魯閣燕子口大理石峽","立霧溪歷經百萬年切割的壯麗峭壁","位於花蓮縣秀林鄉。",1],
+  ["HUA",9,"🌊","七星潭弧形礫石海灣","湛藍漸層海水與遠處層疊中央山脈","位於花蓮縣新城鄉。",1],
+  ["HUA",9,"⛰️","清水斷崖蘇花奇景","近乎垂直落入太平洋的台灣十景之一","位於花蓮縣秀林鄉和平至崇德間。",1],
+  ["HUA",6,"🥟","公正街小籠包與扁食","排隊小吃與地瓜薯與麻糬必買伴手禮","位於花蓮市市區。",1],
+  ["HUA",9,"🛶","鯉魚潭踩船與螢火蟲","群山環抱的縣境內最大內陸湖泊","位於花蓮縣壽豐鄉。",2],
+  ["HUA",9,"🐄","瑞穗牧場鮮奶與溫泉","青青草原酪農業與黃金溫泉雙重體驗","位於花蓮縣瑞穗鄉。",2],
+  ["HUA",9,"🌼","富里六十石山金針花","夏季橙黃花海覆蓋縱谷小瑞士坡地","位於花蓮縣富里鄉。",2],
+  ["HUA",6,"🍢","東大門原住民一條街","竹筒飯、石板烤肉與夜市熱鬧交會","位於花蓮市海濱。",2],
+  ["HUA",3,"💃","阿美族豐年祭歌舞盛會","感謝祖靈庇佑與世代聯歡的部落慶典","花蓮縣擁有多個阿美族主要聚落舉辦豐年祭。",3],
+  ["HUA",9,"🌿","光復糖廠與馬太鞍濕地","品嚐古早味冰品與阿美族生態捕魚法","兩地皆位於花蓮縣光復鄉。",3],
+  ["HUA",2,"⛩️","吉安慶修院日式佛寺","保留四國八十八所石佛的真言宗古蹟","位於花蓮縣吉安鄉。",3],
+  ["HUA",10,"👔","游淑貞","國民黨籍新任縣長（2026/12/25 就職）","游淑貞於 2026 年當選花蓮縣長（法院重計票差 238 票維持當選）。",3],
+
+  /* 臺東縣 TTT */
+  ["TTT",7,"🎈","鹿野高台國際熱氣球","夏季繽紛球體升空點綴縱谷草原","位於臺東縣鹿野鄉。",1],
+  ["TTT",9,"🌾","池上伯朗大道稻浪","筆直無電線桿田埂與著名奉茶樹地標","位於臺東縣池上鄉。",1],
+  ["TTT",8,"🚉","多良車站海景月台","鮮紅欄杆配蔚藍太平洋的絕美招呼站","位於臺東縣太麻里鄉。",1],
+  ["TTT",9,"♨️","知本峽谷森林溫泉","弱鹼性碳酸泉隱身知本溪谷山嵐間","位於臺東縣卑南鄉與太麻里交界。",1],
+  ["TTT",1,"🌉","三仙台八拱跨海步橋","迎接跨年太平洋第一道曙光地標","位於臺東縣成功鎮。",2],
+  ["TTT",9,"🍈","大目與鳳梨釋迦王國","氣候充足孕育全台最大特色熱帶水果","臺東縣為台灣釋迦核心產區。",2],
+  ["TTT",6,"🐟","成功新港漁港鬼頭刀","標旗魚傳統漁法與每日現拍漁市場","位於臺東縣成功鎮。",2],
+  ["TTT",3,"🗿","卑南文化公園月形石柱","史前卑南遺址大規模石板棺考古重鎮","位於臺東市南王里。",2],
+  ["TTT",7,"🧨","元宵炮炸寒單爺","肉身寒單爺於鞭炮濃煙中祈求旺財平安","為臺東市具代表性的元宵節慶活動。",3],
+  ["TTT",3,"🛶","蘭嶼達悟族拼板舟","彩繪黑白紅船眼圖騰與飛魚季禁忌","蘭嶼鄉行政隸屬臺東縣。",3],
+  ["TTT",9,"♨️","綠島朝日海底溫泉","世界罕見鹹水地熱溫泉池邊看日出","綠島鄉行政隸屬臺東縣。",3],
+  ["TTT",10,"👔","吳秀華","國民黨籍新任縣長（2026/12/25 就職）","吳秀華於 2026 年當選臺東縣長，12 月 25 日就職。",3],
+
+  /* 澎湖縣 PEN */
+  ["PEN",5,"🪨","七美雙心石滬奇景","玄武岩砌成兩顆心形傳統潮汐捕魚陷阱","位於澎湖縣七美鄉。",1],
+  ["PEN",8,"🌉","跨海大橋純白拱門","連接白沙與西嶼的島嶼交通指標地標","位於澎湖縣。",1],
+  ["PEN",6,"🌵","黑糖糕與仙人掌冰","酸甜紅紫色冰品配鬆軟蒸製黑糖伴手禮","澎湖最具代表性的觀光甜點雙寶。",1],
+  ["PEN",7,"🎆","國際海上花火節","春夏季海灣施放煙火與無人機光影秀","於澎湖縣馬公市觀音亭園區舉行。",1],
+  ["PEN",9,"🌊","奎壁山摩西分海奇景","退潮時露出的玄武岩礫石步通往赤嶼","位於澎湖縣湖西鄉。",2],
+  ["PEN",1,"🏠","二崁古厝硓𥑮石牆","保留閩南三合院彩繪與傳統杏仁茶香","位於澎湖縣西嶼鄉。",2],
+  ["PEN",2,"🙏","天后宮古老媽祖廟","1604 年建廟史證台灣最古老媽祖廟之一","位於澎湖縣馬公市。",2],
+  ["PEN",9,"🪨","大菓葉柱狀玄武岩壁","火山熔岩冷卻形成筆直壯觀石柱奇觀","位於澎湖縣西嶼鄉。",2],
+  ["PEN",1,"🗼","漁翁島百年燈塔","純白圓柱與西式洋房佇立西南懸崖","位於澎湖縣西嶼鄉外垵村。",3],
+  ["PEN",6,"🍜","小管麵線與風茹草茶","鮮甜現撈小管配退火清香本土草本茶","皆為澎湖縣經典日常風味飲食。",3],
+  ["PEN",9,"🏖️","吉貝島沙尾拖曳傘","綿延數百公尺白色貝殼沙岬灣戲水點","位於澎湖縣白沙鄉吉貝嶼。",3],
+  ["PEN",10,"👔","陳振中","國民黨籍新任縣長（綠轉藍・2026/12/25 就職）","陳振中於 2026 年當選澎湖縣長，完成政黨輪替。",3],
+
+  /* 金門縣 KIN */
+  ["KIN",2,"🦁","風獅爺石雕守村落","鎮風止煞守護聚落的彩繪或石刻神像","廣泛矗立於金門各傳統村落入口。",1],
+  ["KIN",6,"🍶","坑道陳年高粱與貢糖","戰地岩層窖藏名酒與酥鬆花生茶點","金門高粱酒與貢糖為金門指標名產。",1],
+  ["KIN",1,"🚤","翟山花崗岩水道坑道","開鑿堅硬岩體供小艇運補的歷史奇蹟","位於金門縣金城鎮。",1],
+  ["KIN",1,"🏯","莒光樓戰地標誌建築","中式飛簷高樓見證古今歷史與郵票意象","位於金門縣金城鎮。",1],
+  ["KIN",5,"🔪","砲彈鋼片鍛打菜刀","廢棄宣傳彈殼轉化為鋒利工藝名刀","金門特產工藝之一。",2],
+  ["KIN",6,"🥣","無米粒廣東粥搭油條","熬成綿密米湯配肉丸與Q彈厚實油條","金門經典早點吃法。",2],
+  ["KIN",1,"🏘️","後浦模範街紅磚拱廊","融合南洋洋樓與閩南騎樓的歷史街道","位於金門縣金城鎮。",2],
+  ["KIN",9,"🚶","建功嶼牡蠣人潮汐路","退潮時步行登島的巨大鐵藝裝置風景","位於金門縣金城鎮外海。",2],
+  ["KIN",1,"🏠","水頭聚落得月樓槍樓","僑鄉南洋番仔樓與防禦海盜銃樓並存","位於金門縣金城鎮水頭聚落。",3],
+  ["KIN",1,"⚔️","古寧頭戰役史蹟館","記錄 1949 年關鍵戰役的海岸紀念地","位於金門縣金寧鄉。",3],
+  ["KIN",3,"🏛️","瓊林蔡氏宗祠與防空道","宗族血緣祭祖與地下戰備地道系統","位於金門縣金湖鎮瓊林聚落。",3],
+  ["KIN",10,"👔","陳玉珍","國民黨籍新任縣長（首位女縣長・白轉藍・2026/12/25 就職）","陳玉珍於 2026 年當選金門縣長，寫下金門縣史首位女性縣長紀錄。",3],
+
+  /* 連江縣 LIE */
+  ["LIE",9,"🌌","南北竿藍眼淚海岸","春夏海面夜光藻散發夢幻藍色螢光","馬祖四鄉五島春夏季最具代表性自然奇觀。",1],
+  ["LIE",1,"🏠","北竿芹壁石屋山城","花崗岩砌屋面向龜島猶如地中海村落","位於連江縣北竿鄉。",1],
+  ["LIE",6,"🍶","八八坑道窖藏老酒","戰車坑道恆溫熟成高粱與陳年黃酒","位於連江縣南竿鄉。",1],
+  ["LIE",6,"🍜","繼光餅與老酒麵線","紅糟酒香煎蛋配手擀麵線與馬祖漢堡","皆為馬祖列島經典傳統飲食。",1],
+  ["LIE",1,"🗼","東引島白色圓形燈塔","佇立陡峭海崖的英式風格百年古蹟","位於連江縣東引鄉，俗稱東湧燈塔。",2],
+  ["LIE",9,"🦌","大坵島野生梅花鹿群","無人島步道邊可近距離邂逅鹿影","位於連江縣北竿鄉大坵島。",2],
+  ["LIE",1,"🌅","津沙聚落石頭澳口","保留閩東老酒酒窖與夕陽沙灘小村","位於連江縣南竿鄉。",2],
+  ["LIE",1,"🏰","鐵堡礁岩坑道據點","獨立突出海面的戰地碉堡防衛建築","位於連江縣南竿鄉仁愛村。",2],
+  ["LIE",5,"🧱","閩東建築壓瓦石工法","防範海強風而在瓦片上壓置整齊石塊","馬祖傳統石厝代表性的海島建築智慧。",3],
+  ["LIE",2,"🙏","天后宮媽祖巨像","傳說媽祖肉身成仙後安葬於此島澳口","位於連江縣南竿鄉馬港。",3],
+  ["LIE",7,"🏮","擺暝元宵迎神繞境","連江年度最盛大、熱鬧超過農曆新年","馬祖擺暝已登錄為國家重要無形文化資產。",3],
+  ["LIE",10,"👔","王忠銘","國民黨籍連任縣長（2026/12/25 就職）","王忠銘於 2026 年成功連任連江縣長，展開第二任期。",3],
+
+  /* 增補題 */
+  ["TPE",7,"🏮","艋舺青山王祭","農曆十月的夜巡暗訪盛事","臺北市萬華區青山宮的年度祭典。",3],
+  ["NWT",7,"👹","新莊大眾爺祭典","農曆五月初一官將首繞境","新北市新莊地藏庵的年度民俗。",3],
+  ["KEE",6,"🍲","鼎邊趖","米漿沿大鍋邊燙熟的小吃","基隆廟口的代表小吃。",3],
+  ["TAO",6,"🥜","龍潭花生糖","客庄傳統手工茶點","桃園市龍潭區的知名伴手禮。",3],
+  ["HSQ",6,"🍵","東方美人茶","小綠葉蟬叮咬帶出蜜香","北埔、峨眉為重要產區（新竹縣）。",3],
+  ["CHA",7,"💦","二水跑水節","沿百年水圳迎水祈福","彰化縣二水鄉紀念八堡圳的活動。",3],
+  ["CYQ",6,"🍃","阿里山高山茶","雲霧茶園孕育的甘醇烏龍","主要產區位於嘉義縣山區。",3],
+  ["TNN",7,"🙏","學甲上白礁謁祖祭","面向海峽遙拜祖廟","臺南市學甲慈濟宮的重要民俗。",3],
+  ["HUA",7,"🌾","太魯閣族感恩祭","分享獵物與小米的祖靈祭儀","花蓮縣太魯閣族部落的重要祭典。",3],
+  ["KIN",7,"🏮","後浦迎城隍","農曆四月十二的全島盛會","金門縣金城鎮的年度廟會。",3],
+  ["TPE",6,"🍵","木柵鐵觀音","貓空茶園的焙火茶香","臺北市文山區的代表茶產。",2],
+  ["NWT",6,"🧈","深坑豆腐老街","炭火焦香的手工豆腐","位於新北市深坑區。",2],
+  ["HSZ",6,"🥟","紅糟肉圓","外皮Q彈、內餡紅糟豬肉","新竹市城隍廟周邊名產。",2],
+  ["CHA",6,"🍪","鹿港牛舌餅","扁長酥脆的古早茶點","彰化縣鹿港鎮名產。",2],
+  ["CYI",6,"🍜","白醋涼麵","涼麵拌入似美乃滋的醬","嘉義市特有吃法。",2],
+  ["KHH",6,"🐐","岡山羊肉爐","搭配豆瓣醬的進補名菜","高雄市岡山區名產。",2],
+  ["PEN",6,"🫓","傳統鹹餅","海島傳統酥香鹹味餅食","澎湖縣常見伴手禮。",2],
+  ["LIE",6,"🍖","紅糟料理","以釀酒酒糟醃漬提香","馬祖閩東飲食的特色。",2],
+  ["MIA",1,"🛢️","出磺坑老油田","早期石油開採現場","位於苗栗縣公館鄉。",3],
+  ["NAN",1,"🪵","車埕木業展示館","鐵道支線末端的林業聚落","位於南投縣水里鄉。",3],
+  ["CYI",1,"🪚","舊製材所園區","高山檜木加工的工業遺產","位於嘉義市東區。",3],
+  ["CYQ",8,"🚂","蒜頭糖廠五分車","蔗埕文化園區的小火車","位於嘉義縣六腳鄉。",3],
+  ["ILA",1,"📐","蘭陽博物館","仿單面山造型的斜屋頂建築","位於宜蘭縣頭城鎮。",3],
+  ["HUA",1,"🌲","林田山林業文化園區","保存日式木屋的伐木聚落","位於花蓮縣鳳林鎮。",3],
+  ["TTT",1,"🌉","東河舊橋","馬武窟溪口的老拱橋","位於臺東縣東河鄉。",3],
+  ["LIE",1,"⛏️","北海坑道","花崗岩中開鑿的地下水道","位於連江縣南竿鄉。",3],
+
+  /* 歷史 */
+  ["TPE",11,"📜","1947 二二八事件起點","查緝私菸引發全臺衝突","事件起於臺北市大稻埕一帶的查緝血案。",2],
+  ["NWT",11,"📜","1884 清法戰爭滬尾之役","守軍在河口擊退法軍","滬尾即今新北市淡水區。",2],
+  ["KEE",11,"📜","1626 西班牙築聖薩爾瓦多城","歐洲勢力在北臺灣的據點","城址在基隆市和平島。",2],
+  ["TAO",11,"📜","1977 中壢事件","選舉舞弊疑雲引發群眾抗爭","發生於今桃園市中壢區。",2],
+  ["HSZ",11,"📜","清代淡水廳城","北臺灣行政中心的石造城池","淡水廳治設於竹塹，即今新竹市。",2],
+  ["HSQ",11,"📜","1907 北埔事件","蔡清琳結合原漢居民抗日","發生於新竹縣北埔一帶。",2],
+  ["MIA",11,"📜","1913 羅福星抗日事件","受中國革命影響的起事計畫","以苗栗一帶為重要據點。",2],
+  ["TXG",11,"📜","1786 林爽文起事","天地會於大里杙舉事","大里杙即今臺中市大里區。",2],
+  ["CHA",11,"📜","1925 二林蔗農事件","農民爭取甘蔗收購權益","發生於彰化縣二林。",2],
+  ["NAN",11,"📜","1930 霧社事件","賽德克族起身反抗殖民統治","發生於南投縣仁愛鄉。",2],
+  ["YUN",11,"📜","1896 鐵國山抗日","柯鐵等人據山抵抗","據點在雲林縣古坑大坪頂。",2],
+  ["CYI",11,"📜","1931 嘉農棒球甲子園亞軍","原漢日球員組成的勁旅","嘉義農林學校位於今嘉義市。",2],
+  ["CYQ",11,"📜","1989 吳鳳鄉正名阿里山鄉","原住民族正名運動的成果","位於嘉義縣。",2],
+  ["TNN",11,"📜","1915 噍吧哖事件","余清芳以宗教號召抗日","噍吧哖即今臺南市玉井區。",2],
+  ["KHH",11,"📜","1979 美麗島事件","國際人權日的遊行衝突","發生於高雄市。",2],
+  ["PIF",11,"📜","1874 牡丹社事件","日本藉琉球漂民事件出兵","戰場在屏東縣牡丹鄉一帶。",2],
+  ["ILA",11,"📜","1796 吳沙率眾入墾","漢人大規模拓墾蘭陽平原","由今宜蘭縣頭城一帶開始。",2],
+  ["HUA",11,"📜","1908 七腳川事件","阿美族部落武裝抗日","七腳川位於花蓮縣吉安鄉。",2],
+  ["TTT",11,"📜","1911 麻荖漏事件","阿美族反抗勞役徵調","麻荖漏位於臺東縣成功鎮。",2],
+  ["PEN",11,"📜","1604 沈有容諭退荷蘭人","明將勸離紅毛番，立碑為證","石碑保存於澎湖天后宮。",2],
+  ["KIN",11,"📜","1958 八二三炮戰","冷戰下的激烈砲擊","主戰場在金門。",2],
+  [["KIN","LIE"],11,"📜","1992 解除戰地政務","軍事管制結束、回歸地方自治","金門與馬祖同時解除。",2],
+
+  ["TPE",11,"📜","清代臺北府城完工","五座城門圍起的官署市街","1884 年完工，位於今臺北市中心。",2],
+  ["NWT",11,"📜","1628 西班牙築聖多明哥城","今稱紅毛城的前身","位於新北市淡水區。",2],
+  ["KEE",11,"📜","1884 法軍占領雞籠","清法戰爭的北臺灣戰場","雞籠即今基隆。",2],
+  ["TAO",11,"📜","1964 石門水庫完工","戰後大型水利建設","位於桃園市。",2],
+  ["HSZ",11,"📜","1823 鄭用錫中進士","號稱「開臺進士」","鄭用錫是竹塹人。",2],
+  ["HSQ",11,"📜","1895 姜紹祖抗日","北埔青年率義軍抵抗","姜紹祖出身新竹縣北埔。",2],
+  [["MIA","TXG"],11,"📜","1935 中部大地震","關刀山一帶的強震","苗栗與臺中災情嚴重。",2],
+  ["TXG",11,"📜","林獻堂推動議會請願","霧峰士紳爭取臺灣議會","霧峰位於今臺中市。",2],
+  ["CHA",11,"📜","1784 鹿港開港","與福建蚶江對渡","鹿港位於彰化縣。",2],
+  ["NAN",11,"📜","1999 九二一大地震震央","震央在集集附近","集集位於南投縣。",2],
+  [["YUN","CYQ"],11,"📜","清代笨港分為南北","溪水氾濫改變港市","今雲林北港與嘉義新港一帶。",2],
+  ["CYI",11,"📜","1906 震災後市街改正","大地震後重劃城區","嘉義市街因此改觀。",2],
+  ["CYQ",11,"📜","高一生白色恐怖受難","鄒族菁英於 1954 年遇害","高一生來自嘉義縣阿里山鄒族。",2],
+  ["TNN",11,"📜","1624 荷蘭人築熱蘭遮城","大航海時代的統治據點","位於今臺南市安平。",2],
+  ["KHH",11,"📜","清末打狗開港","通商口岸與洋行進駐","打狗即今高雄。",2],
+  [["PIF","KHH"],11,"📜","1721 六堆組織成形","客家鄉團因朱一貴事件結合","六堆分布於屏東與高雄。",2],
+  ["ILA",11,"📜","1812 設噶瑪蘭廳","清廷將蘭陽平原納入版圖","即今宜蘭。",2],
+  ["HUA",11,"📜","1878 加禮宛事件","噶瑪蘭與撒奇萊雅族抗清","發生於今花蓮縣。",2],
+  ["TTT",11,"📜","1968 紅葉少棒擊敗日本隊","山村小學帶起棒球熱潮","紅葉村位於臺東縣延平鄉。",2],
+  ["PEN",11,"📜","1885 法軍占領澎湖","清法戰爭的離島戰場","法軍統帥孤拔病逝於澎湖。",2],
+  [["KIN","LIE"],11,"📜","1956 實施戰地政務","軍政一元的管理體制","金門、馬祖同時實施。",2],
+
+  /* 冷知識 */
+  ["TPE",12,"💡","舊名「艋舺」的老街區","地名源自原住民語的獨木舟","即今臺北市萬華。",2],
+  ["TPE",12,"💡","最早通車的捷運：木柵線","1996 年通車的中運量路線","臺北市最早通車的捷運線。",2],
+  ["NWT",12,"💡","舊名「水返腳」","漲潮到此折返而得名","即今新北市汐止。",2],
+  ["NWT",12,"💡","人口最多的直轄市","約四百萬人居住","新北市人口居全臺之冠。",2],
+  ["KEE",12,"💡","舊名「雞籠」","清末改取吉祥諧音","1875 年改名基隆。",2],
+  ["KEE",12,"💡","有「雨港」之稱","東北季風帶來綿綿冬雨","基隆冬季多雨。",2],
+  ["TAO",12,"💡","有「千塘之鄉」之稱","臺地上遍布灌溉埤塘","桃園臺地缺水，先民挖塘蓄水。",2],
+  ["HSZ",12,"💡","九降風吹拂的城市","秋冬強風有利風乾食品","新竹市舊稱竹塹，有風城之稱。",2],
+  ["HSQ",12,"💡","客家人口比例最高的縣","客庄文化深厚","新竹縣客家人口比例居全臺之首。",2],
+  ["MIA",12,"💡","舊名「貓裡」","源自平埔族語，意為平原","即今苗栗。",2],
+  ["TXG",12,"💡","舊名「大墩」","因市區的大土丘得名","即今臺中市中心一帶。",2],
+  ["CHA",12,"💡","舊名「半線」","平埔族社名","即今彰化。",2],
+  ["NAN",12,"💡","唯一不靠海的縣","群山環抱的內陸","南投是臺灣唯一的內陸縣。",2],
+  ["NAN",12,"💡","邵族的主要家園","高山湖泊旁的原住民族","邵族聚居於南投縣日月潭畔。",2],
+  ["YUN",12,"💡","虎尾舊名「五間厝」","由幾戶人家聚落發展","虎尾位於雲林縣。",2],
+  [["CYI","CYQ"],12,"💡","舊名「諸羅」","清代因民變中守城有功改名","1787 年改名嘉義。",2],
+  ["CYI",12,"💡","畫家陳澄波的故鄉","街景常入畫的「畫都」","陳澄波以嘉義市街景聞名。",2],
+  [["CYQ","HUA"],12,"💡","立有北回歸線標誌","熱帶與亞熱帶的分界","嘉義水上及花蓮瑞穗、豐濱設有標誌。",2],
+  ["TNN",12,"💡","舊稱「府城」","清代臺灣行政首府","即今臺南。",2],
+  ["TNN",12,"💡","黑面琵鷺度冬重鎮","七股濕地的嬌客","位於臺南市七股區。",2],
+  ["KHH",12,"💡","舊名「打狗」","日治時期依日語讀音改名","1920 年改名高雄。",2],
+  ["KHH",12,"💡","鳳山舊名「埤頭」","清代鳳山縣治所在","鳳山今屬高雄市。",2],
+  ["PIF",12,"💡","舊名「阿猴」","平埔族社名","即今屏東。",2],
+  ["PIF",12,"💡","臺灣本島最南端","三面環海的半島尾端","最南點位於屏東縣鵝鑾鼻半島。",2],
+  ["ILA",12,"💡","舊名「噶瑪蘭」","源自當地原住民族名","即今宜蘭。",2],
+  ["HUA",12,"💡","面積最大的縣","狹長地形依山面海","花蓮縣面積居各縣市之首。",2],
+  ["HUA",12,"💡","舊稱「洄瀾」","溪水入海迴旋的景象","即今花蓮。",2],
+  ["TTT",12,"💡","舊稱「寶桑」","後山平原的早期聚落","即今臺東市一帶。",2],
+  ["TTT",12,"💡","卑南族的主要分布地","以少年會所與猴祭聞名","卑南族主要居住在臺東。",2],
+  ["PEN",12,"💡","別稱「菊島」","天人菊遍地開花","澎湖縣花為天人菊。",2],
+  ["PEN",12,"💡","約由九十座島嶼組成","黑水溝旁的群島","澎湖群島島嶼眾多。",2],
+  ["KIN",12,"💡","舊稱「浯洲」","明代設守禦千戶所","即今金門。",2],
+  ["LIE",12,"💡","位置最北的縣","國土北端的島群","轄區包含東引。",2],
+  ["LIE",12,"💡","人口最少的縣","約一萬多人","連江縣人口居各縣市之末。",2],
+
+  /* 跨縣市共答題（涵蓋 Lv.1 / Lv.2 / Lv.3） */
+  [["NAN","CYQ","KHH"],9,"⛰️","玉山主峰（3,952m）","東北亞與台灣最高峰跨縣界交匯","主峰位於南投信義、嘉義阿里山與高雄桃源交界（國家公園亦涵蓋花蓮卓溪）。",1],
+  [["TPE","NWT"],9,"🌋","陽明山與大屯火山群","雙北交界地熱噴氣與秋芒草原勝地","陽明山國家公園橫跨臺北市與新北市。",1],
+  [["TPE","NWT"],9,"🌊","淡水河流域感潮區","孕育大臺北盆地與紅樹林生態走廊","流經並區隔臺北市與新北市核心都會區。",1],
+  [["CHA","YUN"],8,"🌉","西螺大橋鮮紅鋼桁架","橫跨濁水溪連接中南部農產走廊","北端為彰化縣溪州鄉，南端為雲林縣西螺鎮。",1],
+  [["NAN","HUA"],9,"🏔️","合歡山武嶺（3,275m）","台灣公路最高點跨兩縣交界高山景","合歡山橫跨南投縣仁愛鄉與花蓮縣秀林鄉交界。",2],
+  [["NWT","ILA"],8,"🚲","舊草嶺隧道自行車道","1924 年通車、長 2,167 公尺紅磚古道","橫跨新北市貢寮區與宜蘭縣頭城鎮交界。",2],
+  [["TNN","KHH"],9,"🌙","泥岩惡地月世界地形","草木難生的灰白鋸齒狀地質奇觀","分布於臺南市左鎮草山與高雄市田寮區。",2],
+  [["HUA","TTT"],9,"🏞️","花東縱谷板塊縫合帶","夾峙於中央山脈與海岸山脈間長廊","貫穿花蓮縣與臺東縣的農業與溫泉走廊。",2],
+  [["HSZ","HSQ"],0,"💻","新竹科學園區核心廊帶","全球半導體先進製程與 IC 設計心臟","核心園區橫跨新竹市東區與新竹縣寶山鄉等地。",3],
+  [["MIA","TXG","HSQ"],9,"🐟","雪霸高山國寶魚棲地","大霸尖山與七家灣溪櫻花鉤吻鮭園區","雪霸國家公園橫跨新竹縣、苗栗縣與臺中市。",3],
+  [["KIN","LIE"],3,"🏝️","福建省轄管戰地前線島","閩南／閩東語並存的離島行政雙縣","金門縣與連江縣同屬中華民國福建省轄管。",3],
+  [["HSQ","MIA","TXG","CHA","NAN","YUN","CYQ","TNN","KHH"],9,"🪨","濁水溪與阿里山鄰接流域","台灣中部與南部多座指標溪流山岳","（備註：此為跨縣市地理共答示範，實際出題依所選籃子匹配。）",3]
+].filter(r => !(Array.isArray(r[0]) && r[0].length > 3)); /* 保留精準 2～3 縣市共答題 */
+
+const CARDS = RAW.map(([a,c,e,t,q,n,d]) => ({
+  ans: Array.isArray(a) ? a : [a],
+  catIdx: c, cat: CATS[c][0], cbg: CATS[c][1], cc: CATS[c][2],
+  emoji: e, title: t, clue: q, note: n, diff: d
+}));
+
+CARDS.filter(c => c.catIdx === 10).forEach(c => {
+  c.clue = "2026/12/25 就職的地方首長";
+  c.note = `${c.title}：2026 年當選${CMAP[c.ans[0]].name}首長，2026/12/25 就職。`;
+});
+const isRotating = t => t === "mayor" || t === "hist" || t === "fun";
+const themeCat = { mayor: 10, hist: 11, fun: 12 };
+
+const $ = id => document.getElementById(id);
+const st = {
+  diff: 1, theme: "all", hideClue: false,
+  basketCount: 3, selectMode: "manual",
+  selectedCounties: ["NWT","TXG","TNN"],
+  randomRegions: new Set(REGIONS),
+  totalCards: 12, speed: "normal",
+  muted: false, playing: false, paused: false,
+  activeCounties: [], deck: [], resolvedCount: 0,
+  score: 0, combo: 0, maxCombo: 0, correctCount: 0,
+  mistakes: [], catStats: {},
+  activeCard: null, rafId: null, lastTs: 0,
+  spawnTimerId: null, toastTimerId: null, audioCtx: null
+};
+
+const bestKey = d => `tw_county_v3_${d}_${st.theme}_${st.basketCount}_${st.totalCards}_${st.speed}_${st.hideClue}`;
+const getBest = d => { try { return Number(localStorage.getItem(bestKey(d)) || 0); } catch { return 0; } };
+const saveBest = (d, v) => { try { localStorage.setItem(bestKey(d), String(v)); } catch {} };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pickRand = (arr, n) => shuffle(arr).slice(0, n);
+
+function getEligibleCards(ids, diff, theme) {
+  const s = new Set(ids);
+  const catSet = THEMES[theme].cats;
+  return CARDS.filter(c => (diff === 4 || c.diff === diff) && catSet.has(c.catIdx) && c.ans.some(a => s.has(a)));
+}
+
+function buildStrictDeck(ids, n, diff, theme) {
+  const elig = getEligibleCards(ids, diff, theme);
+  const used = new Set(), out = [], bk = {};
+  ids.forEach(id => bk[id] = shuffle(elig.filter(c => c.ans.includes(id))));
+  const ord = shuffle(ids);
+  for (let k = 0; k < 200 && out.length < n; k++) {
+    let added = false;
+    for (const id of ord) {
+      if (out.length >= n) break;
+      while (bk[id].length && used.has(bk[id][0])) bk[id].shift();
+      if (bk[id].length) {
+        const x = bk[id].shift();
+        used.add(x); out.push(x); added = true;
+      }
+    }
+    if (!added) break;
+  }
+  return shuffle(out);
+}
+
+function playTone(t) {
+  if (st.muted) return;
+  try {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return;
+    if (!st.audioCtx) st.audioCtx = new C();
+    const x = st.audioCtx;
+    if (x.state === "suspended") x.resume();
+    const now = x.currentTime;
+    const b = (f, d, dl, v, w = "sine") => {
+      const o = x.createOscillator(), g = x.createGain();
+      o.type = w; o.frequency.setValueAtTime(f, now + dl);
+      g.gain.setValueAtTime(.001, now + dl);
+      g.gain.exponentialRampToValueAtTime(v, now + dl + .015);
+      g.gain.exponentialRampToValueAtTime(.001, now + dl + d);
+      o.connect(g); g.connect(x.destination);
+      o.start(now + dl); o.stop(now + dl + d + .02);
+    };
+    if (t === "correct") { b(587.33, .11, 0, .1, "triangle"); b(880, .17, .07, .1, "triangle"); }
+    else if (t === "wrong") { b(220, .2, 0, .09, "sawtooth"); b(174.6, .22, .09, .08, "sawtooth"); }
+    else if (t === "miss") { b(330, .13, 0, .08); b(210, .2, .1, .08); }
+    else if (t === "finish") { b(523.25, .15, 0, .1, "triangle"); b(659.25, .15, .11, .1, "triangle"); b(783.99, .26, .22, .12, "triangle"); }
+  } catch {}
+}
+
+function renderRegionChips() {
+  const el = $("randomRegionChips"); el.innerHTML = "";
+  REGIONS.forEach(r => {
+    const cnt = COUNTIES.filter(c => c.region === r).length;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "region-toggle-chip" + (st.randomRegions.has(r) ? " selected" : "");
+    b.textContent = `${r}（${cnt}）`;
+    b.onclick = () => {
+      if (st.randomRegions.has(r)) {
+        if (st.randomRegions.size === 1) return;
+        st.randomRegions.delete(r); b.classList.remove("selected");
+      } else {
+        st.randomRegions.add(r); b.classList.add("selected");
+      }
+      updateSetup();
+    };
+    el.appendChild(b);
+  });
+}
+
+function renderCounties() {
+  const g = $("countyGrid"); g.innerHTML = "";
+  REGIONS.forEach(r => {
+    const list = COUNTIES.filter(c => c.region === r);
+    const bl = document.createElement("div"); bl.className = "region-block";
+    bl.innerHTML = `<div class="region-title">${r}（${list.length}）</div>`;
+    const w = document.createElement("div"); w.className = "country-chips";
+    list.forEach(c => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "country-chip" + (st.selectedCounties.includes(c.id) ? " selected" : "");
+      b.innerHTML = `<span>${c.emoji}</span><span>${c.name}</span>`;
+      b.onclick = () => {
+        const i = st.selectedCounties.indexOf(c.id);
+        if (i >= 0) st.selectedCounties.splice(i, 1);
+        else {
+          if (st.selectedCounties.length >= st.basketCount) st.selectedCounties.shift();
+          st.selectedCounties.push(c.id);
+        }
+        renderCounties(); updateSetup();
+      };
+      w.appendChild(b);
+    });
+    bl.appendChild(w); g.appendChild(bl);
+  });
+}
+
+function syncSegUI() {
+  $("diffGroup").querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.val) === st.diff));
+  $("themeGroup").querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.val === st.theme));
+}
+
+function updateSetup() {
+  syncSegUI();
+  const best = getBest(st.diff);
+  $("bestTierLabel").textContent = DIFF_META[st.diff].label;
+  $("bestScoreBanner").classList.toggle("hidden", !(best > 0));
+  $("bestScoreVal").textContent = best;
+  $("manualPanel").classList.toggle("hidden", st.selectMode !== "manual");
+  $("randomPanel").classList.toggle("hidden", st.selectMode !== "random");
+  $("targetCountText").textContent = $("targetCountText2").textContent = st.basketCount;
+  $("selectedCountText").textContent = st.selectedCounties.length;
+
+  let canStart = false;
+  const ms = $("manualStatus"), rs = $("randomStatus"), ps = $("poolStatus");
+  const tierName = DIFF_META[st.diff].label, themeName = THEMES[st.theme].label;
+
+  if (st.selectMode === "manual") {
+    if (st.selectedCounties.length === st.basketCount) {
+      ms.className = "status-note ok";
+      ms.textContent = `已選好：${st.selectedCounties.map(id => CMAP[id].name).join("、")}`;
+      const elig = getEligibleCards(st.selectedCounties, st.diff, st.theme);
+      if (elig.length === 0) {
+        ps.className = "status-note warn";
+        ps.textContent = `目前【${tierName}・${themeName}】在所選縣市共有 0 題（本模式嚴格不混抽，請切換類別或難度）。`;
+        canStart = false;
+      } else if (elig.length < st.totalCards) {
+        ps.className = "status-note info";
+        ps.textContent = `純淨不混抽提醒：【${tierName}・${themeName}】符合所選縣市共 ${elig.length} 題，本局將以這 ${elig.length} 題完整出題（不補其他難度）。`;
+        canStart = true;
+      } else {
+        ps.className = "status-note ok";
+        ps.textContent = `題庫充足：【${tierName}・${themeName}】共 ${elig.length} 題可供純淨抽題，本局將抽出 ${st.totalCards} 題。`;
+        canStart = true;
+      }
+    } else {
+      ms.className = "status-note warn";
+      ms.textContent = `還需要再選擇 ${st.basketCount - st.selectedCounties.length} 個縣市（或點「🎲 隨機換一組」）。`;
+      ps.className = "status-note info";
+      ps.textContent = `當前設定：【${tierName}・${themeName}】，選滿縣市後將自動計算純淨可用題數。`;
+    }
+  } else {
+    const poolIds = COUNTIES.filter(c => st.randomRegions.has(c.region)).map(c => c.id);
+    if (poolIds.length >= st.basketCount) {
+      rs.className = "status-note ok";
+      rs.textContent = `抽籤池共有 ${poolIds.length} 個縣市，開局將隨機抽出 ${st.basketCount} 個！`;
+      const avail = getEligibleCards(poolIds, st.diff, st.theme).length;
+      if (avail > 0) {
+        ps.className = "status-note ok";
+        ps.textContent = `【${tierName}・${themeName}】在抽籤範圍內共 ${avail} 題（純淨單級，不混抽其他難度）。`;
+        canStart = true;
+      } else {
+        ps.className = "status-note warn";
+        ps.textContent = `【${tierName}・${themeName}】目前區域無題目，請切換難度或主題類別。`;
+      }
+    } else {
+      rs.className = "status-note warn";
+      rs.textContent = `目前分區僅 ${poolIds.length} 縣市，不足 ${st.basketCount} 個，請多選一個分區。`;
+      ps.className = "status-note info";
+      ps.textContent = `當前設定：【${tierName}・${themeName}】（嚴格單級・不混抽）。`;
+    }
+  }
+  if (isRotating(st.theme)) {
+    canStart = true; ps.className = "status-note ok";
+    ps.textContent = `${themeName}專題：籃子每題更換（不受縣市選擇影響），本局 ${Math.min(st.totalCards, CARDS.filter(c => c.catIdx === themeCat[st.theme]).length)} 題。`;
+  }
+  $("startBtn").disabled = !canStart;
+}
+
+function clearHL() { $("basketsTray").querySelectorAll(".basket").forEach(b => b.classList.remove("drag-over")); }
+function stopAll() {
+  if (st.rafId !== null) { cancelAnimationFrame(st.rafId); st.rafId = null; }
+  if (st.spawnTimerId !== null) { clearTimeout(st.spawnTimerId); st.spawnTimerId = null; }
+  if (st.toastTimerId !== null) { clearTimeout(st.toastTimerId); st.toastTimerId = null; }
+  if (st.activeCard?.el) st.activeCard.el.remove();
+  st.activeCard = null; clearHL();
+}
+function quitToSetup() {
+  stopAll(); st.playing = st.paused = false;
+  $("pauseOverlay").classList.add("hidden");
+  $("gameScreen").classList.add("hidden");
+  $("resultScreen").classList.add("hidden");
+  $("setupScreen").classList.remove("hidden");
+  updateSetup();
+}
+function updateHud() {
+  $("progressPill").textContent = `${st.resolvedCount} / ${st.deck.length}`;
+  $("scorePill").textContent = `分數 ${st.score}`;
+  const tp = $("tierPill");
+  tp.className = `stat-pill ${DIFF_META[st.diff].cls}`;
+  tp.textContent = `${DIFF_META[st.diff].label}${st.hideClue ? "・無提示" : ""}`;
+  $("comboPill").classList.toggle("hidden", st.combo < 2);
+  if (st.combo >= 2) $("comboPill").textContent = `🔥 連對 ×${st.combo}`;
+}
+function togglePause() {
+  if (!st.playing) return;
+  st.paused = !st.paused;
+  $("pauseOverlay").classList.toggle("hidden", !st.paused);
+  $("pauseBtn").textContent = st.paused ? "▶" : "⏸";
+  if (!st.paused) st.lastTs = performance.now();
+}
+function findBasket(cx, cy, el) {
+  const bs = Array.from($("basketsTray").querySelectorAll(".basket"));
+  for (const b of bs) {
+    const r = b.getBoundingClientRect();
+    if (cx >= r.left - 10 && cx <= r.right + 10 && cy >= r.top - 16 && cy <= r.bottom + 12) return b;
+  }
+  if (el) {
+    const cr = el.getBoundingClientRect(), mx = cr.left + cr.width / 2, my = cr.bottom;
+    for (const b of bs) {
+      const r = b.getBoundingClientRect();
+      if (mx >= r.left && mx <= r.right && my >= r.top - 12 && my <= r.bottom + 16) return b;
+    }
+  }
+  return null;
+}
+function showToast(t, m, ms) {
+  if (st.toastTimerId !== null) clearTimeout(st.toastTimerId);
+  const el = $("feedbackToast");
+  el.className = `show ${t}`; el.textContent = m;
+  st.toastTimerId = setTimeout(() => { el.classList.remove("show"); st.toastTimerId = null; }, ms);
+}
+function flashBasket(id, ok) {
+  const b = $("basketsTray").querySelector(`.basket[data-id="${id}"]`);
+  if (!b) return;
+  b.classList.remove("flash-correct", "flash-wrong");
+  void b.offsetWidth;
+  b.classList.add(ok ? "flash-correct" : "flash-wrong");
+}
+
+function recordCatStat(cat, ok) {
+  if (!st.catStats[cat]) st.catStats[cat] = { ok: 0, total: 0 };
+  st.catStats[cat].total++;
+  if (ok) st.catStats[cat].ok++;
+}
+
+function resolveCard(cid) {
+  if (!st.activeCard) return;
+  const co = st.activeCard, d = co.data;
+  const pr = $("playfield").getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, 1 - co.y / Math.max(1, pr.height - co.height - 6)));
+  co.el.remove(); st.activeCard = null; st.resolvedCount++;
+
+  const actSet = new Set(st.activeCounties.map(c => c.id));
+  const vLabels = d.ans.filter(id => actSet.has(id)).map(id => `${CMAP[id].emoji} ${CMAP[id].name}`);
+  const vText = vLabels.join(" 或 ");
+
+  if (cid === null) {
+    st.combo = 0; recordCatStat(d.cat, false);
+    st.mistakes.push({ card: d, title: `${d.emoji} ${d.title}`, diff: d.diff, chosen: "未分類（時間到）", correct: vText, note: d.note });
+    playTone("miss");
+    showToast("miss", `⏰ 錯過了！正確是 ${vText} — ${d.note}`, 2800);
+  } else if (d.ans.includes(cid)) {
+    st.correctCount++; st.combo++; recordCatStat(d.cat, true);
+    if (st.combo > st.maxCombo) st.maxCombo = st.combo;
+    const base = 100 + Math.min(st.combo - 1, 5) * 20 + Math.round(ratio * 50);
+    const mult = DIFF_META[d.diff].mult + (st.hideClue ? 0.15 : 0);
+    const gain = Math.round(base * mult);
+    st.score += gain; flashBasket(cid, true); playTone("correct");
+    showToast("correct", `✅ 答對 +${gain}！${vLabels.length > 1 ? `（跨縣市共答：${vText} 皆對！）` : ""}${st.combo >= 2 ? ` 連對×${st.combo}` : ""}`, 1500);
+  } else {
+    st.combo = 0; recordCatStat(d.cat, false);
+    const wc = CMAP[cid];
+    st.mistakes.push({ card: d, title: `${d.emoji} ${d.title}`, diff: d.diff, chosen: `${wc.emoji} ${wc.name}`, correct: vText, note: d.note });
+    flashBasket(cid, false); playTone("wrong");
+    showToast("wrong", `❌ 答錯囉！正確是 ${vText} — ${d.note}`, 2800);
+  }
+  updateHud();
+  const isEnd = st.resolvedCount >= st.deck.length;
+  st.spawnTimerId = setTimeout(isEnd ? finishGame : spawnCard, isEnd ? 650 : (cid !== null && d.ans.includes(cid)) ? 260 : 540);
+}
+
+function renderTray() {
+  const tray = $("basketsTray"); tray.innerHTML = "";
+  tray.dataset.count = String(st.activeCounties.length);
+  st.activeCounties.forEach((c, i) => {
+    const b = document.createElement("div");
+    b.className = "basket"; b.dataset.id = c.id;
+    b.style.setProperty("--b-color", c.color);
+    b.style.setProperty("--b-bg", c.bg);
+    b.innerHTML = `<span class="basket-key">${i + 1}</span><span class="basket-badge">${c.emoji}</span><span class="basket-name">${c.name}</span><span class="basket-region">${c.region}</span>`;
+    b.onclick = () => { if (st.playing && !st.paused && st.activeCard && !st.activeCard.drag) resolveCard(c.id); };
+    tray.appendChild(b);
+  });
+}
+
+function spawnCard() {
+  if (!st.playing) return;
+  if (st.resolvedCount >= st.deck.length) { finishGame(); return; }
+  const d = st.deck[st.resolvedCount];
+  if (d.opts) {
+    st.activeCounties = shuffle(d.opts); renderTray();
+  } else if (isRotating(st.theme)) {
+    const others = pickRand(COUNTIES.filter(c => !d.ans.includes(c.id)), st.basketCount - 1);
+    st.activeCounties = shuffle([CMAP[d.ans[0]], ...others]); renderTray();
+  }
+  const dm = DIFF_META[d.diff];
+  const el = document.createElement("div");
+  el.className = "falling-card";
+  const clueHtml = st.hideClue
+    ? `<div class="card-clue masked">（地獄模式：提示已隱藏）</div>`
+    : `<div class="card-clue">${d.clue}</div>`;
+  el.innerHTML = `<div class="card-badges"><span class="card-cat" style="background:${d.cbg};color:${d.cc}">${d.cat}</span><span class="card-diff ${dm.tagCls}">${dm.label}</span></div><div class="card-emoji">${d.emoji}</div><div class="card-title">${d.title}</div>${clueHtml}<div class="card-timer-bar"></div>`;
+  $("playfield").appendChild(el);
+  const pr = $("playfield").getBoundingClientRect(), cr = el.getBoundingClientRect();
+  const maxX = Math.max(8, pr.width - cr.width - 8);
+  const sx = maxX <= 16 ? 8 : Math.round(maxX * (.2 + Math.random() * .6));
+  const sy = 30, dur = st.speed === "slow" ? 14.5 : st.speed === "fast" ? 7.5 : 10.5;
+  const co = { el, data: d, x: sx, y: sy, width: cr.width, height: cr.height, spd: Math.max(180, pr.height - cr.height - sy - 6) / dur, drag: false, pid: null, ox: 0, oy: 0, bar: el.querySelector(".card-timer-bar") };
+  el.style.left = sx + "px"; el.style.top = sy + "px";
+
+  el.onpointerdown = e => {
+    if (!st.playing || st.paused || st.activeCard !== co || (e.pointerType === "mouse" && e.button !== 0)) return;
+    e.preventDefault();
+    const r = el.getBoundingClientRect();
+    co.drag = true; co.pid = e.pointerId; co.ox = e.clientX - r.left; co.oy = e.clientY - r.top;
+    el.classList.add("dragging");
+    try { el.setPointerCapture(e.pointerId); } catch {}
+  };
+  el.onpointermove = e => {
+    if (!co.drag || e.pointerId !== co.pid) return;
+    e.preventDefault();
+    const r = $("playfield").getBoundingClientRect();
+    co.x = Math.max(-20, Math.min(r.width - co.width + 20, e.clientX - r.left - co.ox));
+    co.y = Math.max(0, e.clientY - r.top - co.oy);
+    el.style.left = co.x + "px"; el.style.top = co.y + "px";
+    clearHL();
+    const h = findBasket(e.clientX, e.clientY, el);
+    if (h) h.classList.add("drag-over");
+  };
+  const end = e => {
+    if (!co.drag || e.pointerId !== co.pid) return;
+    co.drag = false; el.classList.remove("dragging");
+    try { el.releasePointerCapture(e.pointerId); } catch {}
+    const h = findBasket(e.clientX, e.clientY, el);
+    clearHL();
+    if (h) resolveCard(h.dataset.id);
+    else {
+      const r = $("playfield").getBoundingClientRect();
+      co.x = Math.max(8, Math.min(Math.max(8, r.width - co.width - 8), co.x));
+      co.y = Math.max(8, Math.min(Math.max(8, r.height - co.height - 16), co.y));
+      el.style.left = co.x + "px"; el.style.top = co.y + "px";
+    }
+  };
+  el.onpointerup = el.onpointercancel = end;
+  st.activeCard = co;
+}
+
+function loop(ts) {
+  if (!st.playing) return;
+  if (!st.lastTs) st.lastTs = ts;
+  const dt = Math.min((ts - st.lastTs) / 1000, .05);
+  st.lastTs = ts;
+  if (!st.paused && st.activeCard && !st.activeCard.drag) {
+    const c = st.activeCard;
+    c.y += c.spd * dt; c.el.style.top = c.y + "px";
+    const lim = Math.max(120, $("playfield").getBoundingClientRect().height - c.height - 6);
+    if (c.bar) c.bar.style.transform = `scaleX(${Math.max(0, Math.min(1, 1 - (c.y - 30) / Math.max(1, lim - 30)))})`;
+    if (c.y >= lim) resolveCard(null);
+  }
+  st.rafId = requestAnimationFrame(loop);
+}
+
+function startGame(retry) {
+  stopAll();
+  const isRetry = Array.isArray(retry);
+  const pool = COUNTIES.filter(c => st.randomRegions.has(c.region)).map(c => c.id);
+  let ids = st.selectMode === "random" ? pickRand(pool, st.basketCount) : st.selectedCounties.slice(0, st.basketCount);
+  let deck;
+  if (isRetry) { ids = st.baseIds; deck = shuffle(retry); }
+  else if (isRotating(st.theme)) deck = pickRand(CARDS.filter(c => c.catIdx === themeCat[st.theme]), st.totalCards);
+  else {
+    for (let i = 0; st.selectMode === "random" && i < 200 && !getEligibleCards(ids, st.diff, st.theme).length; i++) ids = pickRand(pool, st.basketCount);
+    deck = buildStrictDeck(ids, st.totalCards, st.diff, st.theme);
+  }
+  if (!deck.length) { updateSetup(); return; }
+  st.isRetry = isRetry; st.baseIds = ids;
+
+  Object.assign(st, {
+    activeCounties: ids.map(id => CMAP[id]), deck,
+    resolvedCount: 0, score: 0, combo: 0, maxCombo: 0, correctCount: 0,
+    mistakes: [], catStats: {}, playing: true, paused: false, lastTs: 0
+  });
+  $("setupScreen").classList.add("hidden");
+  $("resultScreen").classList.add("hidden");
+  $("gameScreen").classList.remove("hidden");
+  $("pauseOverlay").classList.add("hidden");
+  $("pauseBtn").textContent = "⏸";
+  $("feedbackToast").className = ""; $("feedbackToast").textContent = "";
+
+  renderTray();
+  updateHud();
+  requestAnimationFrame(() => {
+    spawnCard();
+    st.lastTs = performance.now();
+    st.rafId = requestAnimationFrame(loop);
+  });
+}
+
+function finishGame() {
+  stopAll(); st.playing = false; playTone("finish");
+  const n = st.deck.length, acc = n ? st.correctCount / n : 0;
+  const [em, ti] = acc === 1 ? ["👑", "台灣地理文化大宗師"]
+    : acc >= .85 ? ["🏆", "寶島全能領航員"]
+    : acc >= .65 ? ["🌟", "環島探索好手"]
+    : ["🧭", "寶島知識見習生"];
+  const isNew = !st.isRetry && st.score > getBest(st.diff) && st.score > 0;
+  if (isNew) saveBest(st.diff, st.score);
+
+  $("rankEmoji").textContent = em;
+  $("rankTitle").textContent = ti;
+  $("modeTag").textContent = `${DIFF_META[st.diff].label}${st.diff < 4 ? " Lv." + st.diff : ""}・${THEMES[st.theme].label}${st.hideClue ? "・地獄無提示" : ""}`;
+  $("newRecordBadge").classList.toggle("hidden", !isNew);
+  $("playedCountiesText").textContent = "本局縣市：" + (isRotating(st.theme) ? [...new Set(st.deck.map(c => CMAP[c.ans[0]]))] : st.activeCounties).map(c => `${c.emoji} ${c.name}`).join("・");
+  $("finalScore").textContent = st.score;
+  $("finalAccuracy").textContent = `${st.correctCount} / ${n}`;
+  $("finalCombo").textContent = st.maxCombo;
+
+  const ca = $("catAnalysis"); ca.innerHTML = "";
+  const subj = {};
+  Object.entries(st.catStats).forEach(([cat, x]) => {
+    const k = cat === "歷史" ? "歷史" : cat === "冷知識" ? "冷知識" : cat === "首長" ? "首長" : "地理";
+    subj[k] = subj[k] || { ok: 0, total: 0 };
+    subj[k].ok += x.ok; subj[k].total += x.total;
+  });
+  ca.innerHTML = `<div class="status-note info">分科：${Object.entries(subj).map(([k, x]) => `${k} ${x.ok}/${x.total}`).join("・")}</div>`;
+  Object.entries(st.catStats)
+    .sort((a, b) => (a[1].ok / a[1].total) - (b[1].ok / b[1].total))
+    .forEach(([cat, s]) => {
+      const pct = Math.round((s.ok / s.total) * 100);
+      const col = pct >= 80 ? "#16a34a" : pct >= 50 ? "#0284c7" : "#dc2626";
+      ca.innerHTML += `<div class="bar-row"><div class="bar-name">${cat}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col}"></div></div><div class="bar-val">${s.ok}/${s.total} (${pct}%)</div></div>`;
+    });
+
+  const mc = $("mistakeContainer"); mc.innerHTML = "";
+  if (!st.mistakes.length) {
+    $("reviewHeader").textContent = "🎉 滿分通關";
+    mc.innerHTML = '<div class="perfect-box">全數答對！可以試著開啟「地獄無提示模式」、提高掉落速度，或挑戰更高難度！</div>';
+  } else {
+    $("reviewHeader").textContent = `📝 錯題與漏接複習（${st.mistakes.length} 題）`;
+    const l = document.createElement("div"); l.className = "mistake-list";
+    st.mistakes.forEach(m => {
+      const dm = DIFF_META[m.diff];
+      l.innerHTML += `<div class="mistake-item"><div class="mistake-top"><span class="mistake-title"><span class="card-diff ${dm.tagCls}" style="margin-right:5px">${dm.label}</span>${m.title}</span><span class="mistake-ans">正確：${m.correct}</span></div><div class="mistake-meta">你的選擇：${m.chosen}</div><div class="mistake-note">${m.note}</div></div>`;
+    });
+    mc.appendChild(l);
+  }
+  $("retryBtn").classList.toggle("hidden", !st.mistakes.length);
+  $("gameScreen").classList.add("hidden");
+  $("resultScreen").classList.remove("hidden");
+}
+
+const bindSeg = (id, fn) => {
+  const g = $(id);
+  g.querySelectorAll(".seg-btn").forEach(b => b.onclick = () => {
+    g.querySelectorAll(".seg-btn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    fn(b.dataset.val);
+  });
+};
+
+bindSeg("diffGroup", v => {
+  st.diff = Number(v);
+  if (st.diff !== 3 && st.theme === "mayor") st.theme = "all";
+  if (st.diff !== 4 && (st.theme === "hist" || st.theme === "fun")) st.theme = "all";
+  updateSetup();
+});
+bindSeg("themeGroup", v => {
+  st.theme = v;
+  if (v === "mayor") st.diff = 3;
+  if (v === "hist" || v === "fun") st.diff = 4;
+  updateSetup();
+});
+bindSeg("basketCountGroup", v => {
+  st.basketCount = Number(v);
+  if (st.selectedCounties.length > st.basketCount) st.selectedCounties = st.selectedCounties.slice(0, st.basketCount);
+  renderCounties(); updateSetup();
+});
+bindSeg("selectModeGroup", v => { st.selectMode = v; updateSetup(); });
+bindSeg("cardCountGroup", v => { st.totalCards = Number(v); updateSetup(); });
+bindSeg("speedGroup", v => { st.speed = v; updateSetup(); });
+
+const tog = $("hideClueToggle");
+const flipClue = () => {
+  st.hideClue = !st.hideClue;
+  tog.classList.toggle("on", st.hideClue);
+  tog.setAttribute("aria-checked", String(st.hideClue));
+  updateSetup();
+};
+tog.onclick = flipClue;
+tog.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flipClue(); } };
+
+$("randomFillBtn").onclick = () => {
+  st.selectedCounties = pickRand(COUNTIES.map(c => c.id), st.basketCount);
+  renderCounties(); updateSetup();
+};
+$("startBtn").onclick = $("playAgainBtn").onclick = startGame;
+$("retryBtn").onclick = () => startGame(st.mistakes.map(m => m.card));
+$("backSetupBtn").onclick = $("quitBtn").onclick = $("pauseQuitBtn").onclick = quitToSetup;
+$("pauseBtn").onclick = $("resumeBtn").onclick = togglePause;
+$("muteBtn").onclick = () => { st.muted = !st.muted; $("muteBtn").textContent = st.muted ? "🔇" : "🔊"; };
+window.onkeydown = e => {
+  if (!st.playing) return;
+  if (e.code === "Space") { e.preventDefault(); togglePause(); return; }
+  if (st.paused || !st.activeCard) return;
+  const k = Number(e.key);
+  if (k >= 1 && k <= st.activeCounties.length) { e.preventDefault(); resolveCard(st.activeCounties[k - 1].id); }
+};
+window.onresize = () => {
+  if (!st.activeCard) return;
+  const c = st.activeCard, r = $("playfield").getBoundingClientRect();
+  c.width = c.el.getBoundingClientRect().width;
+  c.x = Math.max(8, Math.min(Math.max(8, r.width - c.width - 8), c.x));
+  c.el.style.left = c.x + "px";
+};
+document.addEventListener("visibilitychange", () => { if (document.hidden && st.playing && !st.paused) togglePause(); });
+
+document.querySelector(".hero-badge").textContent = `🇹🇼 五大區 22 縣市・${CARDS.length} 題（認識 22 縣市）`;
+renderRegionChips();
+renderCounties();
+updateSetup();
+</script>
+</body>
+</html>
